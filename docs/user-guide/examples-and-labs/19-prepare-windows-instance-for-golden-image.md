@@ -172,7 +172,7 @@ Windows 인스턴스를 복제 가능한 상태로 준비했다면, 다음 문�
 
 | 항목 | 표시 | 설명 |
 |---|---|---|
-| `OS 타입` | 설치에 쓴 ISO의 OS (예: `Windows Server 2022`) | 원본 인스턴스의 OS 타입을 따릅니다. 이 이미지로 만든 인스턴스는 Windows용 장치 구성으로 만들어집니다. |
+| `OS 유형` | 설치에 쓴 ISO의 OS (예: `Windows Server 2022`) | 원본 인스턴스의 OS 유형을 따릅니다. 이 이미지로 만든 인스턴스는 Windows용 장치 구성으로 만들어집니다. |
 | `cloud-init`, `qemu-guest-agent` | `미확인` | 이 판별은 Linux 이미지에서만 합니다. |
 
 <a id="first-boot"></a>
