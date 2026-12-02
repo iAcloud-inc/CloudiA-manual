@@ -72,7 +72,7 @@ Windows 11과 Windows Server 2025는 `설정 > 시스템 > 원격 데스크톱`�
 |---|---|
 | 이름 | `example-rdp-sg` |
 | VPC | `example-vpc` |
-| 같은 보안그룹 VM 통신 | `허용 안 함` |
+| 같은 보안그룹 인스턴스 간 통신 | `허용 안 함` |
 | 설명 | `Windows 원격 데스크톱 접속 허용` |
 | 인바운드 규칙 | `TCP / 203.0.113.25/32 / 3389 / rdp-from-admin-pc` |
 
