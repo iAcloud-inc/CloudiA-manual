@@ -171,3 +171,5 @@ Terraform Provider 섹션 — OpenTofu 개발 중단으로 일시 비공개(2026
   - [ISO로 설치한 Rocky 인스턴스를 이미지로 만들기 전 준비하기](docs/user-guide/examples-and-labs/25-prepare-rocky-instance-for-golden-image.md)
   - [원격 데스크톱(RDP)으로 Windows 인스턴스 접속하기](docs/user-guide/examples-and-labs/26-access-windows-instance-with-rdp.md)
   - [Windows 인스턴스의 Administrator 계정 이름 바꾸기](docs/user-guide/examples-and-labs/27-rename-windows-administrator-account.md)
+  - [ISO 파일로 이미지 만들기](docs/user-guide/examples-and-labs/28-create-image-from-iso.md)
+  - [qcow2 파일로 이미지와 시작 템플릿을 만들어 인스턴스 배포하기](docs/user-guide/examples-and-labs/29-deploy-instances-from-qcow2-image-and-launch-template.md)

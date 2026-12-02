@@ -1,12 +1,13 @@
 # 윈도우 가상머신 ISO 생성 및 콘솔 확인
 
-이 문서는 `ISO 파일` 설치 유형으로 Windows 인스턴스를 생성하고, 콘솔에서 설치 화면을 확인하고, 필요하면 Windows 11의 네트워크 요구 사항을 우회해 로컬 계정으로 먼저 진입한 뒤, 드라이버와 `QEMU Guest Agent`를 설치하고 시간대를 맞추는 실습입니다.
+이 문서는 `ISO 파일` 설치 유형으로 Windows 인스턴스를 생성하고, 콘솔에서 설치 화면을 확인하고, 필요하면 Windows 11의 네트워크 요구 사항을 우회해 로컬 계정으로 먼저 진입한 뒤, 드라이버와 `QEMU Guest Agent`를 설치하고 시간대를 맞추는 실습입니다. Windows 11과 Windows Server 2022·2025를 같은 순서로 설치합니다.
 
 ## 사전 준비
 - Cloud:iA 웹콘솔 접근 가능
 - 프로젝트 계정(`project-owner`)으로 로그인 가능
 - 인스턴스에서 사용할 VPC와 서브넷이 사전에 생성되어 있어야 함
 - Windows ISO 이미지 업로드 완료
+  - Windows Server ISO는 업로드할 때 `OS 유형`이 자동으로 채워지지 않습니다. `Windows Server 2022`나 `Windows Server 2025` 중 맞는 것을 직접 고릅니다.
 - Windows VM에는 Cloud:iA가 `virtio-win.iso`를 자동으로 바인드함
 
 ## 개요
@@ -55,7 +56,12 @@
 ### 절차
 1. 인스턴스를 선택하고 `실행`을 클릭합니다.
 2. 실행 확인 창의 `실행 후 콘솔 열기`에서 `그래픽 콘솔`이 골라져 있는 것을 확인하고 `실행`을 클릭합니다. 그래픽 콘솔 창이 바로 열립니다. 창이 열리지 않으면 브라우저의 팝업 차단을 풀거나, 인스턴스 상세 화면 상단의 `콘솔`을 클릭하고 `그래픽 콘솔`을 선택합니다.
-3. `Press any key to boot from CD or DVD` 문구가 보이면 바로 아무 키나 누릅니다. 시간을 놓쳐 부팅 장치 선택 화면이 보이면 설치 ISO 항목을 선택합니다. UEFI 부팅이면 설치 ISO 이름이 붙은 `UEFI QEMU DVD-ROM <ISO 이름>`이고 `VIRTIO-WIN` 항목은 드라이버 CD입니다. BIOS 부팅이면 ISO 볼륨 이름이 괄호로 붙은 `DVD/CD` 항목입니다.
+3. `Press any key to boot from CD or DVD` 문구가 보이면 바로 아무 키나 누릅니다. 몇 초 안에 누르지 않으면 설치 화면으로 넘어가지 않습니다. UEFI 부팅이면 다음 순서로 다시 부팅합니다.
+   1. `Press any key to enter the Boot Manager Menu.`가 보이면 아무 키나 누릅니다.
+   2. 회색 설정 화면에서 `Boot Manager`를 선택하고, 설치 ISO 이름이 붙은 `UEFI QEMU DVD-ROM <ISO 이름>` 항목을 선택합니다. `VIRTIO-WIN`이 붙은 항목은 드라이버 CD입니다.
+   3. 다시 `Press any key to boot from CD or DVD`가 보이면 바로 아무 키나 누릅니다.
+
+   BIOS 부팅이면 부팅 장치 선택 화면에서 ISO 볼륨 이름이 괄호로 붙은 `DVD/CD` 항목을 선택합니다.
 4. 그래픽 콘솔 화면에서 Windows 설치 초기 화면을 확인합니다.
 
 ### 입력 예시
@@ -71,6 +77,13 @@
 - 설치 위치를 고르는 화면에 부팅 디스크가 보입니다. 드라이버를 직접 불러오지 않아도 됩니다.
 
 > 💡 설치 위치 화면에 디스크가 보이지 않으면 인스턴스를 종료한 뒤 편집에서 `디스크 연결`을 `SATA`로 바꾸고 다시 설치합니다.
+
+### Windows Server 설치 화면에서 고를 항목
+- 설치할 이미지는 `Windows Server 2022 Standard Evaluation (Desktop Experience)`처럼 Standard 판에서 이름 끝에 `(Desktop Experience)`가 붙은 항목을 고릅니다. 처음 선택되어 있는 항목은 바탕 화면이 없는 Server Core라서 이 문서의 화면 조작을 따라 할 수 없습니다. 화면 문구는 영어판 ISO 기준입니다.
+- 설치 유형은 Windows Server 2022에서 `Custom: Install Microsoft Server Operating System only (advanced)`를 고릅니다. Windows Server 2025에서는 `Install Windows Server`를 고르고 `I agree everything will be deleted including files, apps, and settings`에 체크해야 `Next`를 누를 수 있습니다.
+- 설치할 디스크는 `Drive 0 Unallocated Space`(2025는 `Disk 0 Unallocated Space`)를 고릅니다. 드라이버를 따로 넣지 않아도 디스크가 보입니다.
+- 설치가 끝나면 `Administrator` 비밀번호를 정합니다.
+- 잠금 화면에 `Press Ctrl+Alt+Delete to unlock.`이 보이면 그래픽 콘솔 왼쪽 가장자리의 탭을 눌러 도구 모음을 펼칩니다. 첫 번째 아이콘(`기타 키들 보이기`)을 누르고, 옆에 열린 아이콘 중 맨 아래 아이콘(`Ctrl+Alt+Del 보내기`)을 누른 뒤 비밀번호를 입력합니다. 아이콘에 마우스를 올리면 이름이 보입니다.
 
 <a id="step-3"></a>
 ## 3단계: Windows 11 네트워크 연결 요구 사항 우회
@@ -126,8 +139,10 @@ Cloud:iA는 Windows 인스턴스에 `virtio-win` CD(`virtio-win.iso`)를 자동�
 |---|---|
 | Windows 11 네트워크 드라이버 | `NetKVM\w11\amd64` |
 | Windows Server 2022 네트워크 드라이버 | `NetKVM\2k22\amd64` |
+| Windows Server 2025 네트워크 드라이버 | `NetKVM\2k25\amd64` |
 | Windows 11 VirtIO-SCSI 드라이버 | `vioscsi\w11\amd64` |
 | Windows Server 2022 VirtIO-SCSI 드라이버 | `vioscsi\2k22\amd64` |
+| Windows Server 2025 VirtIO-SCSI 드라이버 | `vioscsi\2k25\amd64` |
 
 <a id="step-5"></a>
 ## 5단계: 시간대 바꾸기
