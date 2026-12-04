@@ -101,6 +101,7 @@ Cloud:iA는 조직이 자체 데이터센터 내에 프라이빗 클라우드 �
   - [타겟 그룹](docs/project/network/target-group/target-group.md)
   - [애플리케이션 타겟 그룹](docs/project/network/l7-target-group/l7-target-group.md)
   - [내부 DNS](docs/project/network/private-dns/private-dns.md)
+  - [대역폭 상한](docs/project/network/bandwidth-limit/bandwidth-limit.md)
 - **네트워크 보안**
   - [네트워크 ACL](docs/project/security/nacl/nacl.md)
   - [보안그룹](docs/project/security/security-group/security-group.md)

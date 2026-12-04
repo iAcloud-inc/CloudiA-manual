@@ -30,6 +30,7 @@
   * [타겟 그룹](network/target-group/target-group.md)
   * [애플리케이션 타겟 그룹](network/l7-target-group/l7-target-group.md)
   * [내부 DNS](network/private-dns/private-dns.md)
+  * [대역폭 상한](network/bandwidth-limit/bandwidth-limit.md)
 
 * [네트워크 보안](security/README.md)
   * [네트워크 ACL](security/nacl/nacl.md)
