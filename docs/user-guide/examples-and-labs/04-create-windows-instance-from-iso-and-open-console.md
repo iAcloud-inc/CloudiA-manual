@@ -1,6 +1,6 @@
 # 윈도우 가상머신 ISO 생성 및 콘솔 확인
 
-이 문서는 `ISO 파일` 설치 유형으로 Windows 인스턴스를 생성하고, 콘솔에서 설치 화면을 확인하고, 필요하면 Windows 11의 네트워크 요구 사항을 우회해 로컬 계정으로 먼저 진입한 뒤, 드라이버와 `QEMU Guest Agent`를 설치하고 시간대를 맞추는 실습입니다. Windows 11과 Windows Server 2022·2025를 같은 순서로 설치합니다.
+이 문서는 `ISO 파일` 설치 유형으로 Windows 인스턴스를 생성하고, 콘솔에서 설치 화면을 확인하고, 필요하면 Windows 11의 네트워크 요구 사항을 우회해 로컬 계정으로 먼저 진입한 뒤, 게스트 도구로 드라이버와 `QEMU Guest Agent`를 설치하고 시간대를 맞추는 실습입니다. Windows 11과 Windows Server 2022·2025를 같은 순서로 설치합니다.
 
 ## 사전 준비
 - Cloud:iA 웹콘솔 접근 가능
@@ -8,13 +8,13 @@
 - 인스턴스에서 사용할 VPC와 서브넷이 사전에 생성되어 있어야 함
 - Windows ISO 이미지 업로드 완료
   - Windows Server ISO는 업로드할 때 `OS 유형`이 자동으로 채워지지 않습니다. `Windows Server 2022`나 `Windows Server 2025` 중 맞는 것을 직접 고릅니다.
-- Windows VM에는 Cloud:iA가 `virtio-win.iso`를 자동으로 바인드함
+- Windows VM에는 Cloud:iA가 게스트 도구 CD(virtio-win 드라이버 포함)를 자동으로 연결함
 
 ## 개요
 1. [ISO 설치 유형으로 인스턴스 생성](#step-1)
 2. [인스턴스 실행 및 콘솔 접속](#step-2)
 3. [Windows 11 네트워크 연결 요구 사항 우회](#step-3)
-4. [virtio-win CD의 guest tools 실행](#step-4)
+4. [게스트 도구 설치](#step-4)
 5. [시간대 바꾸기](#step-5)
 6. [IP 주소 직접 입력](#step-6)
 7. [직렬 콘솔(EMS) 사용 설정 (선택)](#step-7)
@@ -47,7 +47,7 @@
 ### 확인
 - 인스턴스 생성 후 상태가 `종료됨`으로 표시됩니다.
 - 상세 페이지의 설치 유형이 `ISO 파일`로 표시됩니다.
-- 상세 페이지 `디스크 및 CD/DVD` 탭에서 부팅 디스크의 `버스 타입`을 확인합니다. Windows 11·Windows Server 2022·2025 ISO는 `고급 설정`의 `디스크 연결`이 `자동`이면 `SCSI`로 연결되고, 설치 화면이 드라이버 CD에서 디스크 드라이버를 찾도록 응답 파일 CD가 함께 연결됩니다. 그 밖의 ISO는 `SATA`로 연결됩니다. 자세한 기준은 [인스턴스 > 디스크 연결](../../project/vm/instance/instance.md#디스크-연결)을 확인합니다.
+- 상세 페이지 `디스크 및 CD/DVD` 탭에서 부팅 디스크의 `버스 타입`을 확인합니다. Windows 11·Windows Server 2022·2025 ISO는 `고급 설정`의 `디스크 연결`이 `자동`이면 `SCSI`로 연결되고, 설치 화면이 게스트 도구 CD에서 디스크 드라이버를 찾도록 응답 파일 CD가 함께 연결됩니다. 그 밖의 ISO는 `SATA`로 연결됩니다. 자세한 기준은 [인스턴스 > 디스크 연결](../../project/vm/instance/instance.md#디스크-연결)을 확인합니다.
 
 <a id="step-2"></a>
 ## 2단계: 인스턴스 실행 및 콘솔 접속
@@ -58,7 +58,7 @@
 2. 실행 확인 창의 `실행 후 콘솔 열기`에서 `그래픽 콘솔`이 골라져 있는 것을 확인하고 `실행`을 클릭합니다. 그래픽 콘솔 창이 바로 열립니다. 창이 열리지 않으면 브라우저의 팝업 차단을 풀거나, 인스턴스 상세 화면 상단의 `콘솔`을 클릭하고 `그래픽 콘솔`을 선택합니다.
 3. `Press any key to boot from CD or DVD` 문구가 보이면 바로 아무 키나 누릅니다. 몇 초 안에 누르지 않으면 설치 화면으로 넘어가지 않습니다. UEFI 부팅이면 다음 순서로 다시 부팅합니다.
    1. `Press any key to enter the Boot Manager Menu.`가 보이면 아무 키나 누릅니다.
-   2. 회색 설정 화면에서 `Boot Manager`를 선택하고, 설치 ISO 이름이 붙은 `UEFI QEMU DVD-ROM <ISO 이름>` 항목을 선택합니다. `VIRTIO-WIN`이 붙은 항목은 드라이버 CD입니다.
+   2. 회색 설정 화면에서 `Boot Manager`를 선택하고, 설치 ISO 이름이 붙은 `UEFI QEMU DVD-ROM <ISO 이름>` 항목을 선택합니다. `GUEST-TOOLS`가 붙은 항목은 게스트 도구 CD입니다.
    3. 다시 `Press any key to boot from CD or DVD`가 보이면 바로 아무 키나 누릅니다.
 
    BIOS 부팅이면 부팅 장치 선택 화면에서 ISO 볼륨 이름이 괄호로 붙은 `DVD/CD` 항목을 선택합니다.
@@ -107,33 +107,50 @@ OOBE\BYPASSNRO
 - 네트워크 요구 사항 화면을 통과해 로컬 계정으로 Windows에 진입할 수 있습니다.
 
 <a id="step-4"></a>
-## 4단계: virtio-win CD의 guest tools 실행
+## 4단계: 게스트 도구 설치
 **수행 계정/화면:** `인스턴스 콘솔` / `Windows`
 
 ISO로 설치한 Windows에는 네트워크, 저장소(SCSI 포함), `Balloon`, `Serial` 드라이버와 `QEMU Guest Agent`가 없습니다. 설치 직후에는 `장치 관리자`에 경고 표시가 남고 네트워크도 동작하지 않으며, 인스턴스 상세의 `게스트 에이전트`도 `연결 안 됨`으로 표시됩니다.
 
-Cloud:iA는 Windows 인스턴스에 `virtio-win` CD(`virtio-win.iso`)를 자동으로 연결합니다. 이 CD의 `virtio-win-guest-tools.exe`를 실행하면 위 드라이버와 `QEMU Guest Agent`가 한 번에 설치됩니다. 보통 30초 안팎이면 재부팅 없이 끝납니다. 설치 마법사가 재부팅을 요구하면 Windows를 재부팅합니다. 이 인스턴스로 이미지를 만들 때 필요한 저장소 드라이버도 함께 들어갑니다. 드라이버 CD는 설치 미디어와 같은 스토리지 도메인에 드라이버 ISO가 등록되어 있어야 자동으로 연결됩니다.
+Cloud:iA는 Windows 인스턴스에 게스트 도구 CD(virtio-win 드라이버 포함)를 자동으로 연결합니다. 이 CD의 `setup.cmd`를 실행하면 다음을 한 번에 합니다. 묻는 창 없이 끝나며, 여러 번 실행해도 결과가 같습니다.
+
+- 위 드라이버와 `QEMU Guest Agent`를 설치합니다. 이미 같은 판이나 더 새 판이 있으면 건너뜁니다. 이 인스턴스로 이미지를 만들 때 필요한 저장소 드라이버도 함께 들어갑니다.
+- `QEMU Guest Agent`가 Cloud:iA가 쓰는 요청만 받도록 막습니다. 설치 직후의 `QEMU Guest Agent`는 게스트 안에서 명령을 실행하는 요청까지 모두 받기 때문입니다. Windows가 켜질 때마다 이 설정이 유지되는지 확인하는 작업도 등록합니다.
+- [IP 설정 도구](#step-6-ip-tool)를 `C:\Program Files\CloudiA\GuestTools\`에 둡니다.
+
+게스트 도구 CD가 보이지 않으면 스토리지 도메인에 게스트 도구 ISO가 등록되지 않은 것입니다. 관리자에게 문의합니다.
 
 ### 절차
-1. Windows에 로그인합니다.
-2. `File Explorer > This PC`로 이동합니다.
-3. CD 드라이브에 연결된 `virtio-win`을 엽니다.
-4. `virtio-win-guest-tools.exe`를 실행합니다.
-5. 설치 마법사 안내에 따라 설치를 마칩니다.
+1. 그래픽 콘솔에서 Windows에 로그인합니다. 네트워크 드라이버를 설치하는 동안 원격 데스크톱 연결이 잠깐 끊길 수 있으므로 콘솔에서 진행합니다.
+2. `File Explorer > This PC`에서 볼륨 이름이 `CLOUDIA_TOOLS`인 CD 드라이브의 문자를 확인합니다.
+3. `Windows 키 + R`을 눌러 `cmd`를 입력하고 `Ctrl+Shift+Enter`를 눌러 관리자 권한 명령 프롬프트를 엽니다. `사용자 계정 컨트롤` 창이 나타나면 `예`를 누릅니다.
+4. CD 드라이브로 옮겨 `setup.cmd`를 실행합니다. CD 드라이브 문자가 `D:`가 아니면 바꿔 씁니다.
+
+   ```cmd
+   D:
+   setup.cmd
+   ```
+
+5. 창에 `Done. Restart to finish.`가 보이면 Windows를 다시 시작합니다. 다시 시작하기 전에는 Cloud:iA가 `QEMU Guest Agent`에 닿지 않을 수 있습니다. `Done.`만 보이면 다시 시작하지 않아도 됩니다.
 
 ### 확인
 - `장치 관리자`에서 네트워크, 스토리지 장치의 경고 표시가 없습니다.
 - `Computer Management > Services`에서 `QEMU Guest Agent` 서비스가 실행 중입니다.
 - Cloud:iA 웹에서 인스턴스 상세의 `게스트 에이전트`가 `연결됨`으로 바뀝니다. 바로 바뀌지 않으면 화면을 새로고침합니다. `확인 중`이면 잠시 뒤 다시 확인합니다.
+- 창에 `ERROR`로 시작하는 줄이 보였다면 설치가 끝나지 않은 것입니다. 기록은 `C:\Program Files\CloudiA\GuestTools\logs\setup.log`에 남습니다.
+
+> 참고
+>
+> 그룹 정책으로 PowerShell 실행 정책을 `AllSigned`나 `Restricted`로 강제한 Windows에서는 `setup.cmd`가 실행되지 않습니다. 이때는 관리자에게 문의합니다.
 
 ### 장치 관리자에서 개별 설치
-특정 장치만 직접 설치해야 할 때 쓰는 방법입니다. 보통은 위의 `virtio-win-guest-tools.exe`를 권장합니다.
+특정 장치만 직접 설치해야 할 때 쓰는 방법입니다. 보통은 위의 `setup.cmd`를 권장합니다.
 
 1. `장치 관리자(Device Manager)`를 엽니다.
 2. 경고 표시가 있는 네트워크 또는 스토리지 장치를 선택합니다.
 3. `드라이버 업데이트`를 클릭합니다.
 4. `드라이버를 검색하여 설치`를 선택합니다.
-5. `virtio-win.iso` 안의 해당 드라이버 경로를 지정합니다.
+5. 게스트 도구 CD 안의 해당 드라이버 경로를 지정합니다.
 
 | 용도 | 경로 예시 |
 |---|---|
@@ -234,7 +251,7 @@ CloudiA는 인스턴스를 실행할 때 네트워크 인터페이스마다 IP �
 - `ipconfig`에서 입력한 IP가 표시됩니다.
 - 플로팅 IP로는 보안그룹에서 허용한 TCP 포트로 접속해 확인합니다. 예를 들어 Windows에서 원격 데스크톱을 켜고 보안그룹에 `TCP 3389`를 허용하면 플로팅 IP로 원격 데스크톱 연결이 됩니다. 자세한 절차는 [원격 데스크톱(RDP)으로 Windows 인스턴스 접속하기](./26-access-windows-instance-with-rdp.md)를 확인합니다. Windows 방화벽은 기본으로 `ping`에 응답하지 않으므로 `ping`이 실패해도 네트워크 설정이 틀린 것은 아닙니다.
 
-> ⚠️ **주의:** IP를 입력하지 않으면 드라이버를 설치해도 통신할 수 없습니다. 이 IP는 이 인스턴스에만 적용됩니다. 이 인스턴스로 이미지를 만들면 Sysprep이 고정 IP를 지우므로, 그 이미지로 만든 인스턴스마다 다시 입력해야 합니다. 자세한 내용은 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기](./19-prepare-windows-instance-for-golden-image.md#step-4)를 참고하세요.
+> ⚠️ **주의:** IP를 입력하지 않으면 드라이버를 설치해도 통신할 수 없습니다. 이 IP는 이 인스턴스에만 적용됩니다. 이 인스턴스로 만든 이미지로 새 인스턴스를 만들면, 처음 실행할 때 Cloud:iA가 새 인스턴스의 IP를 넣고 여기서 입력한 IP는 지웁니다. 자세한 내용은 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기 — 새 인스턴스의 첫 부팅에서 할 일](./19-prepare-windows-instance-for-golden-image.md#first-boot)을 참고하세요.
 
 <a id="step-7"></a>
 ## 7단계: 직렬 콘솔(EMS) 사용 설정 (선택)

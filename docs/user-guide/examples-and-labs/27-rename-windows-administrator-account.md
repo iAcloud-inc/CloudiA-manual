@@ -2,19 +2,19 @@
 
 이 문서는 Windows 인스턴스의 기본 관리자 계정 `Administrator`의 이름을 바꾸는 실습입니다. `Administrator`는 누구나 아는 이름이라 비밀번호 대입 공격의 첫 대상이 됩니다. 이름을 바꾸면 이런 시도를 줄일 수 있습니다.
 
-Cloud:iA는 Windows 게스트의 계정을 만들거나 관리하지 않습니다. 인스턴스를 만들 때 입력한 `사용자 이름`·`비밀번호`도 Windows에는 적용되지 않습니다. 그래서 관리자 계정 이름은 게스트 OS 안에서 직접 바꿉니다.
+Cloud:iA는 이미지에 든 `Administrator`를 끄거나 켜지 않고, 이름도 바꾸지 않습니다. 인스턴스를 만들 때 입력한 `사용자 이름`은 `Administrator`와 별개의 관리자 계정으로 만들어집니다. 그래서 `Administrator`의 이름은 게스트 OS 안에서 직접 바꿉니다.
 
 ## 사전 준비
 - Cloud:iA 웹콘솔 접근 가능
 - Windows 인스턴스가 `실행 중`이고 `그래픽 콘솔`로 접속할 수 있어야 함
-- Windows 첫 설정 화면을 마쳐 `Administrator` 비밀번호가 정해져 있어야 함
+- `Administrator` 비밀번호가 정해져 있어 `Administrator`로 로그인할 수 있어야 함
 - 관련 실습
   - [윈도우 가상머신 ISO 생성 및 콘솔 확인](./04-create-windows-instance-from-iso-and-open-console.md)
   - [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기](./19-prepare-windows-instance-for-golden-image.md)
 
 > 참고
 >
-> 이 문서는 첫 설정 화면에서 `Administrator` 비밀번호를 정하는 Windows Server를 기준으로 합니다. Windows 11·Windows 10은 첫 설정 화면에서 새 계정을 만들고 `Administrator` 계정은 꺼 두므로 바꿀 필요가 없습니다. 같은 방법으로 다른 로컬 계정의 이름도 바꿀 수 있습니다.
+> 이 문서는 `Administrator`가 켜져 있는 Windows Server를 기준으로 합니다. Windows 11·Windows 10은 `Administrator`가 꺼져 있으므로 바꿀 필요가 없습니다. 같은 방법으로 다른 로컬 계정의 이름도 바꿀 수 있습니다.
 
 ## 개요
 1. [관리자 권한 PowerShell 열기](#step-1)
@@ -100,8 +100,10 @@ whoami
 
 골든 이미지로 만든 인스턴스는 **인스턴스마다** 아래 순서로 바꿉니다.
 
-1. 첫 설정 화면에서 `Administrator` 비밀번호를 정합니다. 화면의 `User name`은 `Administrator`로 고정되어 있습니다. 첫 설정 순서는 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기 — 새 인스턴스의 첫 부팅에서 할 일](./19-prepare-windows-instance-for-golden-image.md#first-boot)을 참고합니다.
+1. `Administrator`를 켠 채 만든 이미지라면, 처음 로그인할 때 `Administrator`의 새 비밀번호를 정합니다. 자세한 내용은 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기 — 새 인스턴스의 첫 부팅에서 할 일](./19-prepare-windows-instance-for-golden-image.md#first-boot)을 참고합니다.
 2. `Administrator`로 로그인한 뒤 [1단계](#step-1)~[3단계](#step-3)를 따라 이름을 바꿉니다.
+
+인스턴스를 만들 때 입력한 계정만 쓸 계획이면, 인스턴스마다 이름을 바꾸는 대신 이미지를 만들 때 `Administrator`를 꺼 둡니다. 방법은 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기 — 3단계](./19-prepare-windows-instance-for-golden-image.md#step-3)를 참고합니다.
 
 ### 확인
 - 새 인스턴스에서 `Get-LocalUser` 결과에 새 이름이 보입니다.
