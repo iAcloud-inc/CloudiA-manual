@@ -47,7 +47,7 @@
 ### 확인
 - 인스턴스 생성 후 상태가 `종료됨`으로 표시됩니다.
 - 상세 페이지의 설치 유형이 `ISO 파일`로 표시됩니다.
-- 상세 페이지 `디스크 및 CD/DVD` 탭에서 부팅 디스크의 `버스 타입`을 확인합니다. Windows 11·Windows Server 2022·2025 ISO는 `고급 설정`의 `디스크 연결`이 `자동`이면 `SCSI`로 연결되고, 설치 화면이 게스트 도구 CD에서 디스크 드라이버를 찾도록 응답 파일 CD가 함께 연결됩니다. 그 밖의 ISO는 `SATA`로 연결됩니다. 자세한 기준은 [인스턴스 > 디스크 연결](../../project/vm/instance/instance.md#디스크-연결)을 확인합니다.
+- 상세 페이지 `디스크 및 CD/DVD` 탭에서 부팅 디스크의 `버스 타입`을 확인합니다. Windows 10·11과 Windows Server 2016·2019·2022·2025 ISO는 `고급 설정`의 `디스크 연결`이 `자동`이면 `SCSI`로 연결되고, 설치 화면이 게스트 도구 CD에서 디스크·네트워크 드라이버를 찾도록 응답 파일 CD가 함께 연결됩니다. 그 밖의 ISO는 `SATA`로 연결됩니다. 자세한 기준은 [인스턴스 > 디스크 연결](../../project/vm/instance/instance.md#디스크-연결)을 확인합니다.
 
 <a id="step-2"></a>
 ## 2단계: 인스턴스 실행 및 콘솔 접속
@@ -89,7 +89,7 @@
 ## 3단계: Windows 11 네트워크 연결 요구 사항 우회
 **수행 계정/화면:** `그래픽 콘솔` / `Windows 설치 화면`
 
-Windows 11은 설치 중 네트워크 연결을 요구합니다. ISO로 설치한 직후에는 네트워크 드라이버가 없어 이 화면에서 더 진행하지 못합니다. 이럴 때 이 단계로 네트워크 연결 없이 로컬 계정으로 먼저 진입한 뒤, 4단계에서 드라이버를 설치합니다. Windows Server는 이 단계가 필요 없습니다.
+Windows 11은 설치 중 네트워크 연결을 요구합니다. 설치 중에는 아직 IP가 없어 인터넷에 연결되지 않으므로 이 화면에서 더 진행하지 못합니다. 이럴 때 이 단계로 네트워크 연결 없이 로컬 계정으로 먼저 진입한 뒤, 4단계에서 게스트 도구를 설치하고 IP를 넣습니다. Windows Server는 이 단계가 필요 없습니다.
 
 ### 절차
 1. 네트워크 연결 화면에서 `Shift + F10`을 누릅니다. 몇 초 뒤 명령 프롬프트 창이 열립니다.
@@ -110,13 +110,14 @@ OOBE\BYPASSNRO
 ## 4단계: 게스트 도구 설치
 **수행 계정/화면:** `인스턴스 콘솔` / `Windows`
 
-ISO로 설치한 Windows에는 네트워크, 저장소(SCSI 포함), `Balloon`, `Serial` 드라이버와 `QEMU Guest Agent`가 없습니다. 설치 직후에는 `장치 관리자`에 경고 표시가 남고 네트워크도 동작하지 않으며, 인스턴스 상세의 `게스트 에이전트`도 `연결 안 됨`으로 표시됩니다.
+ISO로 설치한 Windows에는 `Balloon`, `Serial` 드라이버와 `QEMU Guest Agent`가 없습니다. Windows 10·11과 Windows Server 2016·2019·2022·2025는 설치할 때 디스크·네트워크 드라이버가 함께 들어가지만, 그 밖의 판은 네트워크·저장소(SCSI 포함) 드라이버도 없습니다. 설치 직후에는 `장치 관리자`에 경고 표시가 남고, 인스턴스 상세의 `게스트 에이전트`도 `연결 안 됨`으로 표시됩니다.
 
-Cloud:iA는 Windows 인스턴스에 게스트 도구 CD(virtio-win 드라이버 포함)를 자동으로 연결합니다. 이 CD의 `setup.cmd`를 실행하면 다음을 한 번에 합니다. 묻는 창 없이 끝나며, 여러 번 실행해도 결과가 같습니다.
+Cloud:iA는 Windows 인스턴스에 게스트 도구 CD(virtio-win 드라이버 포함)를 자동으로 연결합니다. 이 CD의 `setup.cmd`를 실행하면 다음을 한 번에 합니다. 여러 번 실행해도 결과가 같습니다.
 
 - 위 드라이버와 `QEMU Guest Agent`를 설치합니다. 이미 같은 판이나 더 새 판이 있으면 건너뜁니다. 이 인스턴스로 이미지를 만들 때 필요한 저장소 드라이버도 함께 들어갑니다.
 - `QEMU Guest Agent`가 Cloud:iA가 쓰는 요청만 받도록 막습니다. 설치 직후의 `QEMU Guest Agent`는 게스트 안에서 명령을 실행하는 요청까지 모두 받기 때문입니다. Windows가 켜질 때마다 이 설정이 유지되는지 확인하는 작업도 등록합니다.
 - [IP 설정 도구](#step-6-ip-tool)를 `C:\Program Files\CloudiA\GuestTools\`에 둡니다.
+- 끝에 이 인스턴스의 IP 값을 보여 주고 넣을지 묻습니다. 넣으면 6단계를 건너뛰어도 됩니다. 이미 같은 값이 들어 있거나 실린 값이 없으면 묻지 않습니다.
 
 게스트 도구 CD가 보이지 않으면 스토리지 도메인에 게스트 도구 ISO가 등록되지 않은 것입니다. 관리자에게 문의합니다.
 
@@ -131,17 +132,22 @@ Cloud:iA는 Windows 인스턴스에 게스트 도구 CD(virtio-win 드라이버 
    setup.cmd
    ```
 
-5. 창에 `Done. Restart to finish.`가 보이면 Windows를 다시 시작합니다. 다시 시작하기 전에는 Cloud:iA가 `QEMU Guest Agent`에 닿지 않을 수 있습니다. `Done.`만 보이면 다시 시작하지 않아도 됩니다.
+5. 드라이버 설치가 끝나면 네트워크 인터페이스별 IP 값과 `Set these IP values now? [Y/n]`가 보입니다. 값이 인스턴스 상세의 `네트워크 인터페이스` 탭과 같은지 확인하고 `Y`를 입력합니다. 지금 넣지 않으려면 `N`을 입력하고 나중에 6단계에서 넣습니다.
+   - 원격 데스크톱으로 접속했거나 어댑터에 다른 고정 IP가 있으면 `WARN`으로 이유가 보이고, 그냥 Enter를 누르면 `N`으로 처리됩니다(`[y/N]`).
+   - 결과 줄의 뜻은 [6단계 방법 3의 결과 표](#step-6-ip-tool)와 같습니다.
+6. 창에 `Done. Restart to finish.`가 보이면 Windows를 다시 시작합니다. 다시 시작하기 전에는 Cloud:iA가 `QEMU Guest Agent`에 닿지 않을 수 있습니다. `Done.`만 보이면 다시 시작하지 않아도 됩니다.
 
 ### 확인
 - `장치 관리자`에서 네트워크, 스토리지 장치의 경고 표시가 없습니다.
 - `Computer Management > Services`에서 `QEMU Guest Agent` 서비스가 실행 중입니다.
+- IP를 넣었다면 `ipconfig`에서 그 IP가 보입니다.
 - Cloud:iA 웹에서 인스턴스 상세의 `게스트 에이전트`가 `연결됨`으로 바뀝니다. 바로 바뀌지 않으면 화면을 새로고침합니다. `확인 중`이면 잠시 뒤 다시 확인합니다.
 - 창에 `ERROR`로 시작하는 줄이 보였다면 설치가 끝나지 않은 것입니다. 기록은 `C:\Program Files\CloudiA\GuestTools\logs\setup.log`에 남습니다.
 
 > 참고
 >
-> 그룹 정책으로 PowerShell 실행 정책을 `AllSigned`나 `Restricted`로 강제한 Windows에서는 `setup.cmd`가 실행되지 않습니다. 이때는 관리자에게 문의합니다.
+> - 묻지 않고 실행하려면 `setup.cmd -Network`(IP까지 넣음)나 `setup.cmd -NoNetwork`(IP는 넣지 않음)를 씁니다. 드라이버는 설치했지만 IP를 넣지 못하면 종료 코드 `2`로 끝납니다. 재부팅이 필요하면 `3010`으로 끝나니 재부팅한 뒤 `set-network.cmd`를 실행합니다.
+> - 그룹 정책으로 PowerShell 실행 정책을 `AllSigned`나 `Restricted`로 강제한 Windows에서는 `setup.cmd`가 실행되지 않습니다. 이때는 관리자에게 문의합니다.
 
 ### 장치 관리자에서 개별 설치
 특정 장치만 직접 설치해야 할 때 쓰는 방법입니다. 보통은 위의 `setup.cmd`를 권장합니다.
@@ -154,10 +160,16 @@ Cloud:iA는 Windows 인스턴스에 게스트 도구 CD(virtio-win 드라이버 
 
 | 용도 | 경로 예시 |
 |---|---|
+| Windows 10 네트워크 드라이버 | `NetKVM\w10\amd64` |
 | Windows 11 네트워크 드라이버 | `NetKVM\w11\amd64` |
+| Windows Server 2016 네트워크 드라이버 | `NetKVM\2k16\amd64` |
+| Windows Server 2019 네트워크 드라이버 | `NetKVM\2k19\amd64` |
 | Windows Server 2022 네트워크 드라이버 | `NetKVM\2k22\amd64` |
 | Windows Server 2025 네트워크 드라이버 | `NetKVM\2k25\amd64` |
+| Windows 10 VirtIO-SCSI 드라이버 | `vioscsi\w10\amd64` |
 | Windows 11 VirtIO-SCSI 드라이버 | `vioscsi\w11\amd64` |
+| Windows Server 2016 VirtIO-SCSI 드라이버 | `vioscsi\2k16\amd64` |
+| Windows Server 2019 VirtIO-SCSI 드라이버 | `vioscsi\2k19\amd64` |
 | Windows Server 2022 VirtIO-SCSI 드라이버 | `vioscsi\2k22\amd64` |
 | Windows Server 2025 VirtIO-SCSI 드라이버 | `vioscsi\2k25\amd64` |
 
@@ -188,7 +200,7 @@ Set-TimeZone -Id "Korea Standard Time"
 ## 6단계: IP 주소 직접 입력
 **수행 계정/화면:** `인스턴스 콘솔` / `Windows`
 
-VPC는 DHCP로 IP를 주지 않습니다. 4단계에서 드라이버를 설치해도 네트워크 어댑터에 IP를 직접 입력해야 통신할 수 있습니다. 먼저 인스턴스 상세 화면의 `네트워크 인터페이스` 탭에서 IP 주소, 서브넷 마스크, 기본 게이트웨이, DNS 서버를 확인해 둡니다. 아래 세 방법 중 하나를 사용합니다. 인터페이스가 여러 개이면 방법 3이 편합니다.
+VPC는 DHCP로 IP를 주지 않습니다. 4단계에서 IP를 넣었다면 이 단계는 건너뜁니다. 넣지 않았다면 네트워크 어댑터에 IP를 입력해야 통신할 수 있습니다. 먼저 인스턴스 상세 화면의 `네트워크 인터페이스` 탭에서 IP 주소, 서브넷 마스크, 기본 게이트웨이, DNS 서버를 확인해 둡니다. 아래 세 방법 중 하나를 사용합니다. 인터페이스가 여러 개이면 방법 3이 편합니다.
 
 ### 방법 1. 네트워크 연결 화면에서 입력
 1. `Win + R`을 눌러 `ncpa.cpl`을 실행합니다.
@@ -214,22 +226,22 @@ CloudiA는 인스턴스를 실행할 때 네트워크 인터페이스마다 IP �
 2. 도구를 실행합니다. 게스트 도구를 설치한 경우 명령 프롬프트(cmd)에서 다음 명령을 실행합니다.
 
    ```cmd
-   "C:\Program Files\CloudiA\GuestTools\Set-CloudiANetwork.cmd"
+   "C:\Program Files\CloudiA\GuestTools\set-network.cmd"
    ```
 
    PowerShell에서는 앞에 `&`를 붙입니다.
 
    ```powershell
-   & "C:\Program Files\CloudiA\GuestTools\Set-CloudiANetwork.cmd"
+   & "C:\Program Files\CloudiA\GuestTools\set-network.cmd"
    ```
 
    설치하지 않았다면 게스트 도구 CD의 `cloudia\runtime` 폴더에서 실행합니다. CD 드라이브 문자가 `D:`가 아니면 바꿔 씁니다.
 
    ```cmd
-   D:\cloudia\runtime\Set-CloudiANetwork.cmd
+   D:\cloudia\runtime\set-network.cmd
    ```
 
-   `파일 탐색기`에서 `Set-CloudiANetwork.cmd`를 두 번 눌러도 됩니다.
+   `파일 탐색기`에서 `set-network.cmd`를 두 번 눌러도 됩니다.
 3. 관리자 권한이 아니면 사용자 계정 컨트롤 창이 뜹니다. 승인하면 관리자 권한의 새 창에서 실행되고, 결과를 읽을 수 있게 창이 열려 있습니다.
 4. 창에 나온 결과를 확인합니다.
 
@@ -238,7 +250,7 @@ CloudiA는 인스턴스를 실행할 때 네트워크 인터페이스마다 IP �
 | `Set <어댑터 이름> (<MAC 주소>): <IP>/<접두 길이> ...` | 값을 입력했습니다. |
 | `Already set ...` | 이미 같은 값이라 그대로 두었습니다. |
 | `No adapter with MAC ... Skipped.` | 그 `MAC 주소`의 어댑터가 없어 건너뛰었습니다. |
-| `No CloudiA network values in this VM. Nothing changed.` | 게스트에 실린 값이 없습니다. 인스턴스를 `종료`했다가 다시 `실행`한 뒤 도구를 실행합니다. |
+| `No CloudiA network values in this VM. IP not changed.` | 게스트에 실린 값이 없습니다. 인스턴스를 `종료`했다가 다시 `실행`한 뒤 도구를 실행합니다. |
 | `Failed ...` | 입력에 실패했습니다. 메시지를 확인하고 방법 1이나 방법 2로 직접 입력합니다. |
 
 > 주의

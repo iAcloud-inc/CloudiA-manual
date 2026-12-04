@@ -253,7 +253,7 @@ CloudiA의 `인스턴스` 메뉴에서는 가상머신을 생성하고, 상태�
 
 > 참고
 >
-> 디스크와 CD/DVD 드라이브를 연결하는 방식은 `고급 설정`의 `디스크 연결`로 정합니다. 기본값 `자동`은 Linux 계열, VirtIO 드라이버가 설치된 Windows 이미지, Windows 11·Windows Server 2022·2025 `ISO 파일`을 대개 `VirtIO SCSI`로 연결하고, 그 밖의 Windows는 `SATA`로 연결합니다. 자세한 기준은 [디스크 연결](#디스크-연결)을 확인합니다.
+> 디스크와 CD/DVD 드라이브를 연결하는 방식은 `고급 설정`의 `디스크 연결`로 정합니다. 기본값 `자동`은 Linux 계열, VirtIO 드라이버가 설치된 Windows 이미지, Windows 10·11, Windows Server 2016·2019·2022·2025 `ISO 파일`을 대개 `VirtIO SCSI`로 연결하고, 그 밖의 Windows는 `SATA`로 연결합니다. 자세한 기준은 [디스크 연결](#디스크-연결)을 확인합니다.
 >
 > `SATA`로 연결한 인스턴스는 `SATA` 포트 6개를 부팅 디스크·추가 `블록`·CD/DVD 드라이브가 나눠 씁니다. `SATA`로 설치하는 Windows `ISO 파일`은 설치 ISO와 게스트 도구 CD 두 개가 CD/DVD 드라이브로 함께 연결되어 포트를 사용하므로, 부팅 디스크 1개를 제외하면 추가 `블록`은 3개까지 연결할 수 있습니다. 생성 화면에서 게스트 도구 CD를 빼면 4개까지 연결할 수 있습니다. 이 개수를 넘기면 생성 또는 편집 단계에서 거부됩니다. 설치를 마치고 ISO를 분리하면 그만큼 여유가 생겨 더 많은 `블록`을 연결할 수 있습니다.
 >
@@ -1912,7 +1912,7 @@ SELinux 를 쓰는 게스트(Rocky Linux 등)에서 디스크를 새로 포맷�
 | Linux 계열 이미지 | 이미지 디스크의 방식(대개 `VirtIO SCSI`) |
 | VirtIO 드라이버가 설치된 Windows 이미지 | `VirtIO SCSI` |
 | 그 밖의 Windows 이미지 | `SATA` |
-| Windows 11, Windows Server 2022·2025 `ISO 파일` | `VirtIO SCSI` |
+| Windows 10·11, Windows Server 2016·2019·2022·2025 `ISO 파일` | `VirtIO SCSI` |
 | 그 밖의 Windows `ISO 파일` | `SATA` |
 
 - Windows 이미지의 드라이버 설치 여부는 이미지를 등록할 때 플랫폼이 확인합니다. 확인하지 못한 이미지는 `SATA`로 정합니다.
