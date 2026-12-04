@@ -28,8 +28,8 @@
   - 프로필을 바꾸지 않으려면 `--keep-profile`(또는 `CLOUDIA_KEEP_PROFILE=1`)로 설치합니다. `--profile`·`CLOUDIA_PROFILE` 로 프로필을 직접 고른 경우에도 바꾸지 않습니다. 이때는 이 웹 콘솔에 로그인할 명령만 안내합니다.
 - 이미 설치돼 있어도 같은 명령을 다시 실행하면 됩니다. 웹 콘솔이 내주는 버전으로 덮어써 설치하고(재설치·업데이트), 로그인 정보는 그대로 둡니다.
 - Linux·macOS 명령은 `curl` 과 `openssl` 이 필요합니다. 셸 종류(bash·zsh·fish 등)와 상관없이 붙여 넣으면 됩니다.
-- Windows 명령은 `curl.exe` 8 이상이 필요합니다. 최신 업데이트를 받은 Windows 11·Server 2022 이상이 해당합니다. `curl.exe --version` 으로 확인하고, 안 되면 아래 "파일로 받기"를 씁니다.
-- Windows 10 은 웹 콘솔이 쓰는 TLS 1.3 을 지원하지 않아 이 명령이 연결되지 않습니다. 아래 "파일로 받기"를 씁니다.
+- Windows 명령은 Windows 11·Windows Server 2022 이상의 Windows PowerShell 에서 씁니다. 따로 설치할 도구는 없습니다. Windows 업데이트 상태나 기본 `curl.exe` 버전과 상관없이 동작합니다.
+- Windows 10·Windows Server 2019 이하는 웹 콘솔이 쓰는 TLS 1.3 을 지원하지 않아 이 명령이 연결되지 않습니다. 오류 끝에 브라우저로 받으라는 안내가 붙습니다. 아래 "파일로 받기"로 브라우저에서 받아 설치합니다.
 
 ## 파일로 받기
 
@@ -57,6 +57,18 @@ chmod +x cloudiactl-<버전>-linux-amd64
 ./cloudiactl-<버전>-linux-amd64 install --endpoint https://<웹 콘솔 주소> --ca-bundle cloudia-ca.crt
 cloudiactl login
 ```
+
+```powershell
+# Windows (x64 예). Windows 10·Windows Server 2019 이하도 이 방법으로 설치한다
+cd "$env:USERPROFILE\Downloads"
+# (선택) 파일 손상 확인. OK 가 나오면 된다
+if ((Get-FileHash .\cloudiactl-<버전>-windows-amd64.exe -Algorithm SHA256).Hash -eq ((Select-String -Path SHA256SUMS -SimpleMatch 'cloudiactl-<버전>-windows-amd64.exe').Line -split '\s+')[0]) { 'OK' } else { 'MISMATCH' }
+.\cloudiactl-<버전>-windows-amd64.exe install --endpoint https://<웹 콘솔 주소> --ca-bundle cloudia-ca.crt
+# 새 PowerShell 창을 열고
+cloudiactl login
+```
+
+파일로 받으면 체크섬만 확인하고 서명(`SHA256SUMS.sig`)은 확인하지 않습니다. 설치한 뒤 `cloudiactl update` 부터는 서명을 확인합니다. 웹 콘솔을 믿기 어려운 환경이면 아래 "공개키 지문 확인"으로 보완합니다.
 
 ```powershell
 # Windows PowerShell (x64 예)
