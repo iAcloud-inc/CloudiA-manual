@@ -38,6 +38,9 @@
   * [인스턴스 부팅 디스크 증설하기](examples-and-labs/23-grow-boot-disk.md)
   * [콘솔로 부팅 문제 진단하기](examples-and-labs/24-troubleshoot-boot-with-console.md)
   * [ISO로 설치한 Rocky 인스턴스를 골든 이미지로 준비하기](examples-and-labs/25-prepare-rocky-instance-for-golden-image.md)
+  * [Windows 인스턴스의 Administrator 계정 이름 바꾸기](examples-and-labs/27-rename-windows-administrator-account.md)
+  * [ISO 파일로 이미지 만들기](examples-and-labs/28-create-image-from-iso.md)
+  * [qcow2 파일로 이미지와 시작 템플릿을 만들어 인스턴스 배포하기](examples-and-labs/29-deploy-instances-from-qcow2-image-and-launch-template.md)
 
 <!--
 Terraform Provider 섹션 — OpenTofu 개발 중단으로 일시 비공개(2026-08-31). 복원 시 이 주석의 시작·끝 표시만 제거.

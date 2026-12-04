@@ -1,12 +1,13 @@
 # 윈도우 가상머신 ISO 생성 및 콘솔 확인
 
-이 문서는 `ISO 파일` 설치 유형으로 Windows 인스턴스를 생성하고, 콘솔에서 설치 화면을 확인하고, 필요하면 Windows 11의 네트워크 요구 사항을 우회해 로컬 계정으로 먼저 진입하는 실습입니다.
+이 문서는 `ISO 파일` 설치 유형으로 Windows 인스턴스를 생성하고, 콘솔에서 설치 화면을 확인하고, 필요하면 Windows 11의 네트워크 요구 사항을 우회해 로컬 계정으로 먼저 진입하는 실습입니다. Windows 11과 Windows Server 2022·2025를 같은 순서로 설치합니다.
 
 ## 사전 준비
 - Cloud:iA 웹콘솔 접근 가능
 - 프로젝트 계정(`project-owner`)으로 로그인 가능
 - 인스턴스에서 사용할 VPC와 서브넷이 사전에 생성되어 있어야 함
 - Windows ISO 이미지 업로드 완료
+  - Windows Server ISO는 업로드할 때 `OS 타입`이 자동으로 채워지지 않습니다. `Windows Server 2022`나 `Windows Server 2025` 중 맞는 것을 직접 고릅니다.
 - Windows VM에는 Cloud:iA가 `virtio-win.iso`를 자동으로 바인드함
 
 ## 개요
@@ -15,6 +16,7 @@
 3. [Windows 11 네트워크 연결 요구 사항 우회](#step-3)
 4. [VirtIO 드라이버 설치와 IP 직접 입력](#step-4)
 5. [직렬 콘솔(EMS) 사용 설정 (선택)](#step-5)
+6. [시간대와 시계 맞추기](#step-6)
 
 <a id="step-1"></a>
 ## 1단계: ISO 설치 유형으로 인스턴스 생성
@@ -50,9 +52,12 @@
 **수행 계정/화면:** `프로젝트 계정` / `프로젝트 페이지`
 
 ### 절차
-1. 인스턴스를 선택하고 `실행`을 클릭합니다.
-2. 상태가 `실행 중`이 되면 인스턴스 이름을 클릭해 상세 화면으로 이동합니다. 상단의 `콘솔`을 클릭하고, 열린 메뉴에서 `그래픽 콘솔`을 선택합니다.
-3. 부팅 장치 선택 화면이 보이면 `QEMU DVD-ROM` 항목을 선택합니다.
+1. 인스턴스를 선택하고 `실행`을 클릭합니다. 실행 확인 창의 `실행 후 콘솔 열기`가 `그래픽 콘솔`인지 확인하고 실행합니다. `ISO 파일` 인스턴스는 처음부터 `그래픽 콘솔`로 선택되어 있습니다.
+2. 실행 직후 그래픽 콘솔 창이 열립니다. 창이 열리지 않았으면 인스턴스 상세 화면 상단의 `콘솔`을 클릭하고, 열린 메뉴에서 `그래픽 콘솔`을 선택합니다.
+3. `Press any key to boot from CD or DVD`가 보이면 바로 아무 키나 누릅니다. 몇 초 안에 누르지 않으면 설치 화면으로 넘어가지 않습니다. 이때는 다음 순서로 다시 부팅합니다.
+   1. `Press any key to enter the Boot Manager Menu.`가 보이면 아무 키나 누릅니다.
+   2. 회색 설정 화면에서 `Boot Manager`를 선택하고, `UEFI QEMU DVD-ROM` 항목을 선택합니다. 두 개가 보이면 위쪽 항목이 설치 ISO입니다.
+   3. 다시 `Press any key to boot from CD or DVD`가 보이면 바로 아무 키나 누릅니다.
 4. 그래픽 콘솔 화면에서 Windows 설치 초기 화면을 확인합니다.
 
 ### 입력 예시
@@ -60,17 +65,24 @@
 |---|---|
 | 대상 인스턴스 | `example-instance-win-iso-001` |
 | 목표 상태 | `실행 중` |
-| 부팅 장치 | `QEMU DVD-ROM` |
+| 부팅 장치 | `UEFI QEMU DVD-ROM` |
 
 ### 확인
 - 그래픽 콘솔 창이 정상 열립니다.
 - Windows 설치 화면이 표시됩니다.
 
+### Windows Server 설치 화면에서 고를 항목
+- 설치할 이미지는 `Windows Server 2022 Standard Evaluation (Desktop Experience)`처럼 Standard 판에서 이름 끝에 `(Desktop Experience)`가 붙은 항목을 고릅니다. 처음 선택되어 있는 항목은 바탕 화면이 없는 Server Core라서 이 문서의 화면 조작을 따라 할 수 없습니다. 화면 문구는 영어판 ISO 기준입니다.
+- 설치 유형은 Windows Server 2022에서 `Custom: Install Microsoft Server Operating System only (advanced)`를 고릅니다. Windows Server 2025에서는 `Install Windows Server`를 고르고 `I agree everything will be deleted including files, apps, and settings`에 체크해야 `Next`를 누를 수 있습니다.
+- 설치할 디스크는 `Drive 0 Unallocated Space`(2025는 `Disk 0 Unallocated Space`)를 고릅니다. 드라이버를 따로 넣지 않아도 디스크가 보입니다.
+- 설치가 끝나면 `Administrator` 비밀번호를 정합니다.
+- 잠금 화면에 `Press Ctrl+Alt+Delete to unlock.`이 보이면 그래픽 콘솔 왼쪽 가장자리의 탭을 눌러 도구 모음을 펼칩니다. 첫 번째 아이콘(`기타 키들 보이기`)을 누르고, 옆에 열린 아이콘 중 맨 아래 아이콘(`Ctrl+Alt+Del 보내기`)을 누른 뒤 비밀번호를 입력합니다. 아이콘에 마우스를 올리면 이름이 보입니다.
+
 <a id="step-3"></a>
 ## 3단계: Windows 11 네트워크 연결 요구 사항 우회
 **수행 계정/화면:** `그래픽 콘솔` / `Windows 설치 화면`
 
-이 단계는 Windows 11 설치 중 네트워크 드라이버가 아직 잡히지 않았거나, 일단 Windows 바탕화면에 먼저 진입한 뒤 드라이버를 설치하고 싶을 때 사용합니다.
+이 단계는 Windows 11 설치 중 네트워크 드라이버가 아직 잡히지 않았거나, 일단 Windows 바탕화면에 먼저 진입한 뒤 드라이버를 설치하고 싶을 때 사용합니다. Windows Server는 이 화면이 없으므로 4단계로 넘어갑니다.
 
 ### 절차
 1. 네트워크 연결 화면에서 `Shift + F10`을 눌러 명령 프롬프트를 엽니다.
@@ -114,8 +126,10 @@ Windows에서는 `virtio-win.iso`를 이용해 네트워크, 스토리지, `QEMU
 |---|---|
 | Windows 11 네트워크 드라이버 | `NetKVM\w11\amd64` |
 | Windows Server 2022 네트워크 드라이버 | `NetKVM\2k22\amd64` |
+| Windows Server 2025 네트워크 드라이버 | `NetKVM\2k25\amd64` |
 | Windows 11 VirtIO-SCSI 드라이버 | `vioscsi\w11\amd64` |
 | Windows Server 2022 VirtIO-SCSI 드라이버 | `vioscsi\2k22\amd64` |
+| Windows Server 2025 VirtIO-SCSI 드라이버 | `vioscsi\2k25\amd64` |
 
 ### 확인
 - `장치 관리자`에서 네트워크 또는 스토리지 장치의 경고 표시가 줄어들거나 해제됩니다.
@@ -180,3 +194,29 @@ Windows 11 같은 클라이언트 Windows는 SAC가 기본으로 설치되어 �
 > ⚠️ **주의:** `SAC>` 프롬프트에서는 Windows에 로그인하지 않아도 재시작, 종료, IP 설정 변경, 프로세스 종료 같은 명령을 실행할 수 있습니다. EMS를 켜면 이 인스턴스의 직렬 콘솔 접속 권한(`instanceconsole-edit`)을 가진 사용자는 누구나 이 명령을 쓸 수 있으므로, 권한을 누구에게 주었는지 함께 확인하세요.
 
 > 💡 SAC는 텍스트 전용입니다. 바탕 화면이나 설치 마법사처럼 그래픽 화면이 필요한 작업은 그래픽 콘솔을 사용하세요. 직렬 콘솔 사용법은 [콘솔로 부팅 문제 진단하기](24-troubleshoot-boot-with-console.md)를 참고하세요.
+
+<a id="step-6"></a>
+## 6단계: 시간대와 시계 맞추기
+**수행 계정/화면:** `그래픽 콘솔` / `Windows 관리자 권한 CMD`
+
+Cloud:iA 인스턴스의 하드웨어 시계는 UTC(협정 세계시)를 따릅니다. Windows는 이 시계를 현지 시각으로 읽으므로, 그대로 두면 Windows 시계가 한국 시각보다 9시간 늦습니다. 아래 설정으로 시간대를 서울로 바꾸고, Windows가 하드웨어 시계를 UTC로 읽게 합니다.
+
+골든 이미지로 만들 인스턴스라면 `Sysprep` 전에 설정합니다. 이 설정은 골든 이미지로 만든 인스턴스에 그대로 남습니다.
+
+### 절차
+1. 관리자 권한 명령 프롬프트를 엽니다.
+2. 다음 두 명령을 실행합니다. 첫 줄은 시간대를 `(UTC+09:00) 서울`로 바꾸고, 둘째 줄은 하드웨어 시계를 UTC로 읽게 합니다.
+
+   ```cmd
+   tzutil /s "Korea Standard Time"
+   reg add HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
+   ```
+
+3. Cloud:iA 웹에서 인스턴스를 `종료`한 뒤 다시 `실행`합니다. 이번에는 Windows 안의 다시 시작(`shutdown /r`)이나 Cloud:iA 웹의 `재부팅`을 쓰지 않습니다. 시간대를 바꿀 때 Windows가 하드웨어 시계 값도 바꿔 두는데, 다시 시작하면 그 값이 남아 시계가 크게 어긋납니다. `종료`했다가 `실행`해야 하드웨어 시계가 UTC로 돌아옵니다. 이렇게 한 번 껐다 켠 뒤에는 다시 시작해도 시계가 맞습니다.
+
+### 확인
+- 다시 로그인한 뒤 `tzutil /g`를 실행하면 `Korea Standard Time`이 표시됩니다.
+- `reg query HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation /v RealTimeIsUniversal`을 실행하면 `0x1`이 표시됩니다.
+- 작업 표시줄 시계가 현재 한국 시각과 같습니다. 시계가 어긋나 있으면 다시 `종료`한 뒤 `실행`합니다.
+
+> 💡 **참고:** 인터넷 시간 서버와 동기화되는 환경에서는 설정하기 전에도 시계가 맞아 보일 수 있습니다. 폐쇄망에서는 시계를 손으로 맞춰도 인스턴스를 종료했다가 실행하면 다시 9시간 늦어지므로 꼭 설정합니다.

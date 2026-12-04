@@ -168,3 +168,4 @@ Terraform Provider 섹션 — OpenTofu 개발 중단으로 일시 비공개(2026
   - [인스턴스 부팅 디스크 증설하기](docs/user-guide/examples-and-labs/23-grow-boot-disk.md)
   - [콘솔로 부팅 문제 진단하기](docs/user-guide/examples-and-labs/24-troubleshoot-boot-with-console.md)
   - [ISO로 설치한 Rocky 인스턴스를 골든 이미지로 준비하기](docs/user-guide/examples-and-labs/25-prepare-rocky-instance-for-golden-image.md)
+  - [Windows 인스턴스의 Administrator 계정 이름 바꾸기](docs/user-guide/examples-and-labs/27-rename-windows-administrator-account.md)

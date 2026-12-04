@@ -45,7 +45,7 @@ resource "cloudia_floating_ip" "fixed" {
 | 인자 | 설명 | 필수 | 비고 |
 |------|------|------|------|
 | `vpc_id` | 상위 VPC ID | 필수 | 변경 시 RequiresReplace |
-| `name` | 플로팅 IP 이름 | 필수 | |
+| `name` | 플로팅 IP 이름 | 선택 | 생략하면 서버가 할당한 외부 IP 주소를 이름으로 저장합니다 |
 | `description` | 플로팅 IP 설명 | 선택 | |
 | `ip_address` | 할당받을 public IP 주소. 생략 시 백엔드가 자동 할당 | 선택 | 변경 시 기존 IP release + 새 IP 할당 |
 | `binding` | 바인딩 대상. 생략 시 unbound 상태 유지 | 선택 | 아래 중첩 인자 참고 |
@@ -63,6 +63,7 @@ resource "cloudia_floating_ip" "fixed" {
 
 ## 운영 노트
 
+- **name 생략 가능**: 웹 콘솔은 플로팅 IP 이름을 받지 않고 외부 IP 주소로 구분합니다. `name`을 생략하면 서버가 외부 IP 주소를 이름으로 저장하고, 넣으면 종전처럼 영문·숫자·`-`·`_`만 허용해 검증합니다. 위 예제처럼 `name`을 넣어도 됩니다.
 - **binding 생략 = unbound**: `binding` 블록을 생략하면 플로팅 IP가 unbound 상태로 할당됩니다. 나중에 HCL에 `binding`을 추가하면 bind됩니다.
 - **ip_address 변경 시 교체**: `ip_address`를 변경하면 백엔드가 기존 public IP를 release하고 새 IP를 할당합니다(`public_ip_id` 값이 변경됩니다). **바인딩된 상태에서 `ip_address` 변경은 허용되지 않습니다** — 먼저 `binding = null`로 unbind 후 변경하세요.
 - **project public_ip_quota 소모**: 플로팅 IP 생성 시마다 프로젝트의 `public_ip_quota`가 1씩 소모됩니다. VPC 생성 시에도 vRouter용 IP가 1개 자동 할당됩니다. 할당량 초과 시 API 에러가 발생합니다.
