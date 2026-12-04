@@ -6,6 +6,7 @@
 - Cloud:iA 웹콘솔 접근 가능
 - 프로젝트 계정(`project-owner`)으로 로그인 가능
 - 접속 대상 Linux 인스턴스와 플로팅 IP 준비
+  - [가상 네트워크 생성과 Linux 인스턴스 생성하기](../quickstarts/03-create-network-and-linux-instance.md)와 [플로팅 IP로 인스턴스 접속하기](../quickstarts/04-access-instance-via-floating-ip.md)로 준비합니다. 이 문서의 인스턴스 이름은 예시이니 가진 인스턴스 이름으로 바꿔 씁니다.
 - 인스턴스 보안그룹에서 `22/tcp` 인바운드 허용
 - 로컬 터미널에서 `ssh-keygen`, `ssh` 사용 가능
 

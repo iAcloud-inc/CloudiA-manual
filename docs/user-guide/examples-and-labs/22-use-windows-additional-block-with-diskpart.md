@@ -49,47 +49,74 @@ list disk
 아직 파티션이 없는 **새 블록**을 초기화하고 NTFS로 포맷해 드라이브 문자를 부여합니다.
 
 ### 절차
-```bat
+관리자 권한 `명령 프롬프트`에서 `diskpart`를 실행합니다. 그러면 프롬프트가 `DISKPART>`로 바뀌고, 이 프롬프트에 아래 명령을 한 줄씩 입력합니다.
+
+```cmd
 diskpart
+```
+
+```text
 list disk
 select disk 1
-attributes disk clear readonly   :: 읽기 전용이면 해제(쓰기 가능하게)
-online disk                      :: 오프라인이면 온라인 전환
-convert gpt                      :: 필요 시 GPT로 변환(2TB 초과 등)
+attributes disk clear readonly
+online disk
+convert gpt
 create partition primary
 format fs=ntfs quick label=DATA
 assign letter=E
 exit
 ```
 
+diskpart는 줄 끝의 `::` 주석을 읽지 못하므로 명령 줄에 주석을 붙이지 않습니다. 명령이 하는 일은 다음과 같습니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `select disk 1` | 대상 디스크를 고릅니다. 번호는 `list disk` 결과에서 확인합니다. |
+| `attributes disk clear readonly` | 읽기 전용이면 해제해 쓰기 가능하게 합니다. |
+| `online disk` | 오프라인이면 온라인으로 바꿉니다. |
+| `convert gpt` | 필요하면 GPT로 변환합니다(2TB 초과 등). |
+| `create partition primary` | 디스크 전체에 파티션을 만듭니다. |
+| `format fs=ntfs quick label=DATA` | NTFS로 빠른 포맷을 합니다. |
+| `assign letter=E` | 드라이브 문자를 부여합니다. |
+
 ### 확인
 - `파일 탐색기`에 새 드라이브(예: `E:`)가 표시됩니다.
-- 해당 드라이브에서 파일 읽기/쓰기가 가능합니다.
+- 그 드라이브에서 파일 읽기/쓰기가 가능합니다.
 
 <a id="step-3"></a>
 ## 3단계: 시나리오 B — 기존 데이터 디스크 그대로 재사용
 **수행 계정/화면:** `관리자 계정` / `Windows 콘솔`
 
-다른 인스턴스에서 쓰던, **이미 포맷·데이터가 있는 디스크**를 붙였을 때는 초기화하지 않고 온라인 전환과 읽기 전용 해제만 수행합니다. 데이터가 보존됩니다.
+다른 인스턴스에서 쓰던, **이미 포맷·데이터가 있는 디스크**를 붙였을 때는 초기화하지 않고 온라인으로 바꾸고 읽기 전용만 해제합니다. 데이터가 보존됩니다.
 
 ### 절차
-```bat
-diskpart
+2단계와 같이 `diskpart`를 실행하고 `DISKPART>` 프롬프트에 아래 명령을 한 줄씩 입력합니다.
+
+```text
 list disk
 select disk 1
-online disk                      :: 오프라인으로 보이면 온라인 전환
-attributes disk clear readonly   :: 읽기 전용 플래그 해제(쓰기 가능하게)
-list volume                      :: 기존 데이터 볼륨 확인
-select volume 3                  :: 대상 볼륨 번호 선택
-assign letter=E                  :: 드라이브 문자만 부여
+online disk
+attributes disk clear readonly
+list volume
+select volume 3
+assign letter=E
 exit
 ```
 
-> ⚠️ 데이터를 보존하려면 `create partition` / `format` / `clean`을 **실행하지 마십시오.** 이 명령들은 기존 데이터를 삭제합니다. 재사용 시에는 `online disk` + `attributes disk clear readonly` + `assign`만 사용합니다.
+| 명령 | 하는 일 |
+|---|---|
+| `select disk 1` | 대상 디스크를 고릅니다. |
+| `online disk` | 오프라인으로 보이면 온라인으로 바꿉니다. |
+| `attributes disk clear readonly` | 읽기 전용 플래그를 해제해 쓰기 가능하게 합니다. |
+| `list volume` | 기존 데이터 볼륨을 확인합니다. |
+| `select volume 3` | 대상 볼륨을 고릅니다. 번호는 `list volume` 결과에서 확인합니다. |
+| `assign letter=E` | 드라이브 문자만 부여합니다. |
+
+> ⚠️ 데이터를 보존하려면 `create partition`, `format`, `clean`을 **실행하지 않습니다.** 이 명령들은 기존 데이터를 지웁니다. 재사용할 때는 `online disk`, `attributes disk clear readonly`, `assign`만 씁니다.
 
 ### 확인
 - `파일 탐색기`에 드라이브(예: `E:`)가 표시되고, 기존 파일이 그대로 보입니다.
-- 해당 드라이브에서 파일 읽기/쓰기가 가능합니다.
+- 그 드라이브에서 파일 읽기/쓰기가 가능합니다.
 
 <a id="step-4"></a>
 ## 4단계: 참고 — 디스크를 다른 인스턴스로 이동
@@ -98,8 +125,8 @@ exit
 데이터를 유지한 채 블록을 다른 인스턴스로 옮길 때의 순서입니다.
 
 1. 원본 인스턴스를 **종료**합니다.
-2. 원본 인스턴스 `편집`에서 해당 블록을 **분리**합니다. (블록 자체는 삭제되지 않습니다.)
+2. 원본 인스턴스 `편집`에서 그 블록을 **분리**합니다. (블록 자체는 삭제되지 않습니다.)
 3. 대상 인스턴스를 **종료**한 뒤 `편집 > 스토리지 추가`로 블록을 **연결**합니다.
-4. 대상 인스턴스를 실행하고, [시나리오 B](#step-3)의 절차로 온라인 전환·읽기 전용 해제만 수행합니다. (초기화 금지)
+4. 대상 인스턴스를 실행하고, [시나리오 B](#step-3)의 절차로 온라인으로 바꾸고 읽기 전용만 해제합니다. (초기화 금지)
 
-> 연결·분리는 종료 상태에서만 가능하며, `공유 방식`이 `공유 안 함`인 블록은 동시에 하나의 인스턴스에만 연결할 수 있습니다.
+> `SATA`로 연결한 인스턴스는 종료 상태에서만 블록을 연결·분리할 수 있습니다. `VirtIO SCSI`로 연결한 인스턴스는 실행 중에도 할 수 있습니다. `공유 방식`이 `공유 안 함`인 블록은 동시에 하나의 인스턴스에만 연결할 수 있습니다.

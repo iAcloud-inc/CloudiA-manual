@@ -10,17 +10,17 @@
 ---
 
 ### 프로젝트
-- [윈도우 가상머신 ISO 생성 및 콘솔 확인](./04-create-windows-instance-from-iso-and-open-console.md)
-- [시작 템플릿을 통한 빠른 인스턴스 구성](./05-provision-instance-from-launch-template.md)
-- [선호도 그룹을 통한 가상머신 배치](./06-place-instances-with-affinity-group.md)
+- [ISO로 Windows 인스턴스 만들고 콘솔로 확인하기](./04-create-windows-instance-from-iso-and-open-console.md)
+- [시작 템플릿으로 인스턴스 빠르게 만들기](./05-provision-instance-from-launch-template.md)
+- [선호도 그룹으로 가상머신 나눠 배치하기](./06-place-instances-with-affinity-group.md)
 - [SSH 키를 사용한 인스턴스 접속하기](./07-access-instance-with-ssh-key.md)
-- [오토 스케일링 그룹을 통한 인스턴스 관리](./08-manage-instances-with-auto-scaling-group.md)
+- [오토 스케일링 그룹으로 인스턴스 개수 관리하기](./08-manage-instances-with-auto-scaling-group.md)
 - [로드 밸런서를 활용한 트래픽 분산](./09-distribute-traffic-with-load-balancer.md)
 - [포트 포워딩으로 인스턴스 연결하기](./10-connect-instance-via-port-forwarding.md)
 - [내부 DNS 활용하기](./11-use-private-dns-and-verify-with-dig.md)
 - [네트워크 ACL 커스터마이징하기](./12-customize-nacl-and-bind-subnet.md)
 - [보안그룹을 통한 인스턴스 통신 정책 만들기](./13-create-security-group-traffic-policy.md)
-- [스케줄러를 통한 주기적인 인스턴스 스냅샷 생성](./14-schedule-recurring-instance-snapshots.md)
+- [스케줄러로 인스턴스 스냅샷 주기적으로 만들기](./14-schedule-recurring-instance-snapshots.md)
 - [인스턴스 스냅샷 롤백하기](./15-rollback-instance-to-snapshot.md)
 - [준비한 인스턴스를 이미지로 만들어 새 인스턴스 실행하기](./16-create-golden-image-from-snapshot.md)
 - [파일 시스템으로 인스턴스 간 공유 볼륨 구성](./17-share-volumes-between-instances-with-nfs.md)

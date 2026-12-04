@@ -10,7 +10,7 @@ Cloud:iA는 Windows 이미지를 제공하지 않습니다. 자기 라이선스 
 - Windows ISO로 설치한 인스턴스가 준비되어 있어야 함
 - Windows VM에는 Cloud:iA가 게스트 도구 CD(virtio-win 드라이버 포함)를 자동으로 연결함
 - 관련 실습을 먼저 확인하면 진행이 쉬움
-  - [윈도우 가상머신 ISO 생성 및 콘솔 확인](./04-create-windows-instance-from-iso-and-open-console.md)
+  - [ISO로 Windows 인스턴스 만들고 콘솔로 확인하기](./04-create-windows-instance-from-iso-and-open-console.md)
   - [준비한 인스턴스를 이미지로 만들어 새 인스턴스 실행하기](./16-create-golden-image-from-snapshot.md)
 
 ## 개요
@@ -25,10 +25,10 @@ Cloud:iA는 Windows 이미지를 제공하지 않습니다. 자기 라이선스 
 
 ### 절차
 1. Windows에 로그인합니다.
-2. 게스트 도구를 설치하지 않았다면 게스트 도구 CD의 `setup.cmd`를 실행합니다. 절차는 [윈도우 가상머신 ISO 생성 및 콘솔 확인 — 4단계](./04-create-windows-instance-from-iso-and-open-console.md#step-4)와 같습니다. 3단계의 `setup.cmd -GoldenImage`도 게스트 도구를 설치하지만, 네트워크가 되어야 Windows 업데이트를 마칠 수 있으므로 먼저 설치합니다.
+2. 게스트 도구를 설치하지 않았다면 게스트 도구 CD의 `setup.cmd`를 실행합니다. 절차는 [ISO로 Windows 인스턴스 만들고 콘솔로 확인하기 — 4단계](./04-create-windows-instance-from-iso-and-open-console.md#step-4)와 같습니다. 3단계의 `setup.cmd -GoldenImage`도 게스트 도구를 설치하지만, 네트워크가 되어야 Windows 업데이트를 마칠 수 있으므로 먼저 설치합니다.
 3. `장치 관리자`에서 네트워크, 스토리지 장치가 정상 인식되는지 확인합니다.
 4. Cloud:iA 웹의 인스턴스 상세에서 `게스트 에이전트`가 `연결됨`인지 확인합니다.
-5. 시간대가 태평양 표준시 그대로면 [윈도우 가상머신 ISO 생성 및 콘솔 확인 — 5단계](./04-create-windows-instance-from-iso-and-open-console.md#step-5)를 따라 서울로 바꿉니다. 시간대·언어·키보드는 이미지로 만든 인스턴스에 그대로 남습니다.
+5. 시간대가 태평양 표준시 그대로면 [ISO로 Windows 인스턴스 만들고 콘솔로 확인하기 — 5단계](./04-create-windows-instance-from-iso-and-open-console.md#step-5)를 따라 서울로 바꿉니다. 시간대·언어·키보드는 이미지로 만든 인스턴스에 그대로 남습니다.
 
 ### 확인
 - 네트워크, 스토리지 장치에 경고 표시가 없습니다.
@@ -94,7 +94,7 @@ manage-bde -status E:
 
 > 참고
 >
-> 이 이미지로 만든 인스턴스에서 직렬 콘솔을 쓰려면 Sysprep 전에 EMS를 켜 둡니다. EMS 설정은 Sysprep을 거쳐도 유지되어, 이 이미지로 만든 인스턴스의 `직렬 콘솔`에 `SAC>`가 나타납니다. 방법은 [윈도우 가상머신 ISO 생성 및 콘솔 확인 — 7단계](./04-create-windows-instance-from-iso-and-open-console.md#step-7)를 참고하세요.
+> 이 이미지로 만든 인스턴스에서 직렬 콘솔을 쓰려면 Sysprep 전에 EMS를 켜 둡니다. EMS 설정은 Sysprep을 거쳐도 유지되어, 이 이미지로 만든 인스턴스의 `직렬 콘솔`에 `SAC>`가 나타납니다. 방법은 [ISO로 Windows 인스턴스 만들고 콘솔로 확인하기 — 7단계](./04-create-windows-instance-from-iso-and-open-console.md#step-7)를 참고하세요.
 >
 > 이미지에 `RealTimeIsUniversal` 레지스트리 값을 넣었다면 이 이미지로 만들 시작 템플릿과 인스턴스의 `하드웨어 시계`를 `UTC` 로 둡니다. `자동`이면 Windows 를 현지 시각으로 켜서 9시간 빠른 시각으로 뜹니다. 자세한 내용은 [인스턴스 — 가상머신 시계](../../project/vm/instance/instance.md#가상머신-시계)를 참고하세요.
 

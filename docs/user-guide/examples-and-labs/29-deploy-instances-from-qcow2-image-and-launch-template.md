@@ -8,9 +8,10 @@
 ## 사전 준비
 - Cloud:iA 웹콘솔 접근 가능
 - 프로젝트 계정(`project-owner`)으로 로그인 가능
-- 이미지를 저장할 스토리지 도메인이 프로젝트에 배정되어 있고, 가용 용량이 qcow2 파일의 `virtual size`와 생성할 인스턴스들의 부트 디스크 크기를 합한 값 이상임. 이 이미지로 만드는 인스턴스의 부트 디스크도 이 도메인에 저장됩니다.
+- 이미지를 저장할 스토리지 도메인이 프로젝트에 배정되어 있고, 가용 용량이 qcow2 파일의 `virtual size`와 생성할 인스턴스들의 부트 디스크 크기를 합한 값 이상이어야 함. 이 이미지로 만드는 인스턴스의 부트 디스크도 이 도메인에 저장됨
 - 생성할 인스턴스들의 부트 디스크 크기를 합한 만큼 프로젝트 디스크 할당량에 여유가 있음
 - 시작 템플릿에서 사용할 VPC·서브넷·보안그룹 준비
+  - [가상 네트워크 생성과 Linux 인스턴스 생성하기](../quickstarts/03-create-network-and-linux-instance.md)의 1·2단계로 만든 `example-vpc`, `example-subnet`과 기본 보안그룹 `example-vpc-default-sg`를 쓸 수 있습니다.
 - 업로드할 qcow2 파일 준비(확장자 `.qcow2` 또는 `.img`, 파일 크기 64GB 이하)
 
 ## 개요
@@ -30,10 +31,10 @@ qcow2 파일로 만들 디스크를 쓰던 VM(이하 원본 VM)에서 Cloud:iA �
 ### 절차
 1. 원본 VM의 OS에 필요한 프로그램을 설치합니다.
    - Linux: `cloud-init`, `cloud-utils-growpart`, `qemu-guest-agent`를 설치합니다. Ubuntu 같은 Debian 계열에서는 `cloud-utils-growpart` 대신 `cloud-guest-utils`를 설치합니다. `cloud-init`이 있어야 인스턴스를 생성할 때 입력한 사용자 계정과 할당된 IP 주소가 OS에 적용되고, `cloud-utils-growpart`가 있어야 부트 디스크를 이미지보다 크게 지정했을 때 루트 파일 시스템이 늘어납니다.
-   - Windows: `virtio-win-guest-tools`로 VirtIO 드라이버와 `QEMU Guest Agent`를 설치합니다. Cloud:iA 인스턴스의 네트워크 어댑터는 VirtIO 장치이므로, 네트워크 드라이버가 있어야 네트워크를 사용할 수 있습니다.
+   - Windows: `virtio-win-guest-tools`로 VirtIO 드라이버와 `QEMU Guest Agent`를 설치합니다. 원본 VM이 Cloud:iA 인스턴스이면 `게스트 도구 CD`의 `setup.cmd`로 설치합니다. Cloud:iA 인스턴스의 네트워크 어댑터는 VirtIO 장치이므로, 네트워크 드라이버가 있어야 네트워크를 사용할 수 있습니다.
 2. 원본 VM을 일반화합니다. 일반화는 원본 VM에만 있는 정보(cloud-init 실행 이력, SSH 호스트 키, machine-id, 고정 IP 설정)를 지워, 이 이미지로 생성하는 인스턴스에 복사되지 않게 하는 작업입니다.
    - Linux: [ISO로 설치한 Rocky 인스턴스를 이미지로 만들기 전 준비하기 — 4단계](./25-prepare-rocky-instance-for-golden-image.md#step-4)의 명령으로 일반화한 뒤 원본 VM을 종료합니다. 이 명령은 Rocky Linux 기준입니다. NetworkManager를 쓰지 않는 배포판(예: netplan을 쓰는 Ubuntu)은 `nmcli`로 고정 IP 설정이 지워지지 않으므로, 그 배포판의 네트워크 설정 파일에서 고정 IP를 지우고 DHCP로 바꿉니다. 고정 IP가 남으면 이 이미지로 만든 인스턴스가 모두 원본 IP로 뜹니다.
-   - Windows: 관리자 권한 명령 프롬프트에서 `C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown`을 실행합니다. 일반화가 끝나면 원본 VM이 종료됩니다.
+   - Windows: 관리자 권한 명령 프롬프트에서 `C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown`을 실행합니다. 일반화가 끝나면 원본 VM이 종료됩니다. 원본 VM이 Cloud:iA 인스턴스이면 이 방법 대신 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기 — 3단계](./19-prepare-windows-instance-for-golden-image.md#step-3)를 따릅니다.
 3. 원본 VM이 종료된 상태에서 디스크를 qcow2 파일로 복사합니다. 원본 디스크가 다른 형식(예: VMware의 `vmdk`)이면 `qemu-img`로 변환합니다. 다음 예시의 `rocky9-app-base.vmdk`는 실제 원본 디스크 파일 경로로 바꿉니다.
    ```bash
    qemu-img convert -O qcow2 rocky9-app-base.vmdk rocky9-app-base.qcow2
@@ -42,7 +43,7 @@ qcow2 파일로 만들 디스크를 쓰던 VM(이하 원본 VM)에서 Cloud:iA �
 ### 확인
 - 원본 VM이 종료된 상태에서 qcow2 파일을 만들었습니다. 실행 중인 VM의 디스크를 복사하면 파일 시스템이 손상되어 부팅하지 못할 수 있습니다.
 
-> 💡 **참고:** Cloud:iA 인스턴스에서 준비한 OS는 qcow2 파일로 업로드하지 않고 스냅샷에서 바로 이미지를 생성할 수 있습니다. 방법은 [준비한 인스턴스를 이미지로 만들어 새 인스턴스 실행하기](./16-create-golden-image-from-snapshot.md)을 참고합니다.
+> 💡 **참고:** Cloud:iA 인스턴스에서 준비한 OS는 qcow2 파일로 업로드하지 않고 스냅샷에서 바로 이미지를 생성할 수 있습니다. 방법은 [준비한 인스턴스를 이미지로 만들어 새 인스턴스 실행하기](./16-create-golden-image-from-snapshot.md)를 참고합니다.
 
 <a id="step-2"></a>
 ## 2단계: qcow2 파일 확인
@@ -122,20 +123,20 @@ qcow2 파일로 만들 디스크를 쓰던 VM(이하 원본 VM)에서 Cloud:iA �
 5. `네트워크 인터페이스 구성`에서 `VPC`를 선택하고 `인터페이스`의 `추가`를 클릭합니다. `인터페이스 추가` 창에서 `서브넷`과 `보안그룹`을 선택하고, `내부 IP 주소`는 `자동 할당`을 선택한 뒤 `확인`을 클릭합니다.
 6. `사용자 계정`에 `사용자 이름`을 입력합니다.
 7. `인증 방식`에서 비밀번호를 등록하거나 SSH 키를 선택합니다. 둘 중 하나 이상이 필요합니다.
-   - 비밀번호: `등록`을 클릭하고 `새 비밀번호`와 `비밀번호 확인`을 입력한 뒤 `등록`을 클릭합니다.
+   - 비밀번호: `등록`을 클릭하고, 열린 `비밀번호 등록` 패널에서 `비밀번호`와 `비밀번호 확인`을 입력한 뒤 `등록`을 클릭합니다.
    - SSH 키: `SSH 키`에서 사용할 SSH 키를 선택합니다.
 8. `생성`을 클릭합니다.
 
 ### 입력 예시
 | 항목 | 값 |
 |---|---|
-| 템플릿 이름 | `rocky9-app-template` |
+| 이름 | `rocky9-app-template` |
 | 인스턴스 타입 | `t2.medium` |
 | 설치 유형 | `OS 이미지` |
 | OS 이미지 | `rocky9-app-base` |
-| 디스크 크기 | `20 GB` |
+| 부팅 디스크 크기 | `20 GB` |
 | VPC | `example-vpc` |
-| 서브넷 | `example-subnet-001` |
+| 서브넷 | `example-subnet` |
 | 내부 IP 주소 | `자동 할당` |
 | 보안그룹 | `example-vpc-default-sg` |
 | 사용자 이름 | `cloudia` |
@@ -175,6 +176,6 @@ qcow2 파일로 만들 디스크를 쓰던 VM(이하 원본 VM)에서 Cloud:iA �
 - Linux 인스턴스의 부트 디스크를 이미지보다 크게 지정했으면 루트 파일 시스템도 늘어나 있습니다(예: 디스크 `20 GB`에서 `df -h /` 결과 약 `19G`). 늘어나지 않았으면 [인스턴스 부팅 디스크 증설하기 — 4단계](./23-grow-boot-disk.md#step-4)에 따라 직접 늘립니다.
 - Windows 인스턴스는 처음 실행할 때 템플릿에 입력한 계정과 인스턴스마다 다른 IP가 들어갑니다. 1단계 2번대로 일반화한 이미지여야 합니다. 첫 부팅에서 확인할 것은 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기 — 새 인스턴스의 첫 부팅에서 할 일](./19-prepare-windows-instance-for-golden-image.md#first-boot)을 참고합니다.
 
-> 💡 **참고:** 부하에 따라 인스턴스 수를 자동으로 조절하려면 이 시작 템플릿으로 오토 스케일링 그룹을 생성합니다. 자세한 내용은 [오토 스케일링 그룹을 통한 인스턴스 관리](./08-manage-instances-with-auto-scaling-group.md)를 참고합니다.
+> 💡 **참고:** 부하에 따라 인스턴스 수를 자동으로 조절하려면 이 시작 템플릿으로 오토 스케일링 그룹을 생성합니다. 자세한 내용은 [오토 스케일링 그룹으로 인스턴스 개수 관리하기](./08-manage-instances-with-auto-scaling-group.md)를 참고합니다.
 
 > 💡 **참고:** 다른 이미지로 인스턴스를 생성하려면 새 qcow2 파일을 다른 이름으로 업로드한 뒤, 시작 템플릿의 `편집`에서 `OS 이미지`를 바꿉니다. 이미 생성한 인스턴스는 바뀌지 않고, 그 뒤에 생성하는 인스턴스부터 새 이미지를 사용합니다. 오토 스케일링 그룹이나 쿠버네티스 클러스터의 워커 그룹에서 사용하는 시작 템플릿은 편집 내용을 저장할 수 없으므로 새 시작 템플릿을 생성합니다.

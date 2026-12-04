@@ -9,7 +9,7 @@ Cloud:iA는 이미지에 든 `Administrator`를 끄거나 켜지 않고, 이름�
 - Windows 인스턴스가 `실행 중`이고 `그래픽 콘솔`로 접속할 수 있어야 함
 - `Administrator` 비밀번호가 정해져 있어 `Administrator`로 로그인할 수 있어야 함
 - 관련 실습
-  - [윈도우 가상머신 ISO 생성 및 콘솔 확인](./04-create-windows-instance-from-iso-and-open-console.md)
+  - [ISO로 Windows 인스턴스 만들고 콘솔로 확인하기](./04-create-windows-instance-from-iso-and-open-console.md)
   - [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기](./19-prepare-windows-instance-for-golden-image.md)
 
 > 참고

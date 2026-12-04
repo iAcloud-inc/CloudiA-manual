@@ -7,8 +7,8 @@ ISO 파일을 qcow2 같은 디스크 이미지로 사용하려면 별도의 과�
 ## 사전 준비
 - Cloud:iA 웹콘솔 접근 가능
 - 프로젝트 계정(`project-owner`)으로 로그인 가능
-- 관리자 계정으로 로그인 가능
-  - ISO는 관리자 영역에서 업로드할 수 있습니다. 인스턴스 생성 화면의 ISO 선택 목록에 사용할 ISO가 이미 있으면 [ISO 업로드](#step-1) 단계는 건너뜁니다.
+- 프로젝트 계정에 ISO 업로드 권한이 있어야 함
+  - 프로젝트 계정은 `스토리지 > ISO`에서 `프로젝트 ISO`를 올립니다. 공용 ISO는 관리자가 관리자 영역에서 올립니다. 인스턴스 생성 화면의 ISO 선택 목록에 사용할 ISO가 이미 있으면 [ISO 업로드](#step-1) 단계는 건너뜁니다.
 - 설치할 OS의 ISO 파일 준비
   - Rocky Linux는 **DVD ISO**를 권장합니다. 인터넷에 연결되지 않은 환경에서도 이미지 생성 전 준비에 필요한 패키지를 DVD에서 설치할 수 있습니다.
 - 인스턴스에서 사용할 VPC·서브넷·보안그룹 준비
@@ -23,10 +23,10 @@ ISO 파일을 qcow2 같은 디스크 이미지로 사용하려면 별도의 과�
 
 <a id="step-1"></a>
 ## 1단계: ISO 업로드
-**수행 계정/화면:** `관리자 계정` / `관리자 영역 > 스토리지 > ISO`
+**수행 계정/화면:** `프로젝트 계정` / `스토리지 > ISO`
 
 ### 절차
-1. 관리자 영역의 `스토리지 > ISO`에서 `업로드`를 클릭합니다.
+1. `스토리지 > ISO`에서 `업로드`를 클릭합니다.
 2. `스토리지 도메인`과 ISO 파일을 선택합니다.
 3. `OS 유형`을 확인하고 `업로드`를 클릭합니다. `OS 유형`은 ISO 파일을 선택하면 자동으로 채워지며, 비어 있으면 목록에서 선택합니다.
 
@@ -49,7 +49,7 @@ OS별 자세한 절차는 다음 문서를 참고합니다.
 | OS | 문서 |
 |---|---|
 | Rocky Linux | [Rocky Linux ISO 업로드 후 VM 설치](./20-install-rocky-instance-from-iso.md) |
-| Windows | [윈도우 가상머신 ISO 생성 및 콘솔 확인](./04-create-windows-instance-from-iso-and-open-console.md) |
+| Windows | [ISO로 Windows 인스턴스 만들고 콘솔로 확인하기](./04-create-windows-instance-from-iso-and-open-console.md) |
 
 ### 확인
 - 설치를 마치고 재부팅하면 설치한 디스크로 부팅되고, 설치 중에 만든 계정으로 로그인할 수 있습니다.
@@ -63,7 +63,7 @@ OS별 자세한 절차는 다음 문서를 참고합니다.
 | OS | 준비 내용 | 문서 |
 |---|---|---|
 | Rocky Linux | `cloud-init`·`cloud-utils-growpart`·`qemu-guest-agent`·`nfs-utils` 설치, 직렬 콘솔 설정, 일반화 전 스냅샷, 일반화(설치 계정·SSH 호스트 키·machine-id·고정 IP 연결 프로필 정리) | [ISO로 설치한 Rocky 인스턴스를 이미지로 만들기 전 준비하기](./25-prepare-rocky-instance-for-golden-image.md) 1~4단계 |
-| Windows | VirtIO 드라이버와 Guest Agent 확인, 시간대 확인, BitLocker 복호화, `Sysprep` 전 스냅샷, `Sysprep` 실행 | [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기](./19-prepare-windows-instance-for-golden-image.md) 1~3단계 |
+| Windows | 게스트 도구 설치와 게스트 에이전트 확인, 시간대 확인, Windows 업데이트, BitLocker 복호화, 남길 계정 정리, `Sysprep` 전 스냅샷, `setup.cmd -GoldenImage`로 `Sysprep` 실행 | [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기](./19-prepare-windows-instance-for-golden-image.md) 1~3단계 |
 
 ### 확인
 - 준비 문서 각 단계의 `확인` 항목을 모두 만족합니다.
@@ -104,7 +104,7 @@ OS별 자세한 절차는 다음 문서를 참고합니다.
 ### 확인
 - 이미지 목록의 `크기`가 `생성 중`에서 실제 크기로 바뀝니다.
 - 이미지 상세의 `OS 유형`이 설치에 사용한 ISO의 OS 유형으로 표시됩니다.
-- Rocky Linux 이미지는 `cloud-init`과 `qemu-guest-agent`가 `설치됨`으로 표시됩니다. Windows 이미지는 두 항목이 `미확인`으로 표시되며 정상입니다.
+- Rocky Linux 이미지는 `cloud-init`과 `qemu-guest-agent`가 `설치됨`으로 표시됩니다. Windows 이미지는 두 항목이 `미확인`으로 표시되며 정상입니다. Windows 이미지가 계정·IP 입력을 받는지는 이미지 상세에 나오지 않고, 6단계의 인스턴스 만들기 화면에서 확인합니다.
 
 ### 저장 형식
 이미지의 저장 형식은 선택한 스토리지 도메인에 따라 다릅니다.
@@ -124,7 +124,7 @@ OS별 자세한 절차는 다음 문서를 참고합니다.
 
 ### 절차
 1. `생성`을 클릭하고 `OS 이미지`로 앞 단계에서 생성한 이미지를 선택합니다.
-2. 네트워크와 사용자 계정 정보를 입력해 인스턴스를 생성하고 `실행`합니다.
+2. 네트워크와 사용자 계정 정보를 입력해 인스턴스를 생성하고 `실행`합니다. Windows 이미지는 `사용자 계정` 칸이 열려 있는지 먼저 확인합니다. 칸이 막혀 있으면 칸 옆 안내 문구에 따라 [ISO로 설치한 Windows 인스턴스를 이미지로 만들기 전 준비하기 — 이미지가 계정·IP 입력을 받는지 확인](./19-prepare-windows-instance-for-golden-image.md#step-4)을 따릅니다.
 
 OS별 확인 방법은 다음 문서를 참고합니다.
 - Rocky Linux: [ISO로 설치한 Rocky 인스턴스를 이미지로 만들기 전 준비하기 — 7단계](./25-prepare-rocky-instance-for-golden-image.md#step-7)
@@ -132,4 +132,4 @@ OS별 확인 방법은 다음 문서를 참고합니다.
 
 ### 확인
 - Rocky Linux는 인스턴스를 생성할 때 입력한 사용자 이름과 비밀번호로 로그인할 수 있고, 새로 할당한 IP 주소와 호스트 이름이 적용되어 있습니다.
-- Windows는 일반화(`Sysprep`)한 이미지라면 인스턴스를 생성할 때 입력한 사용자 계정으로 로그인할 수 있고, 새로 할당한 IP 주소와 컴퓨터 이름(인스턴스 이름)이 적용되어 있습니다.
+- Windows는 `Sysprep`으로 일반화한 이미지라면 첫 설정 화면 없이 부팅하고, 만들 때 정한 IP 주소와 컴퓨터 이름(인스턴스 이름)이 들어가 있습니다. 인스턴스를 생성할 때 입력한 사용자 이름과 비밀번호로 로그인할 수 있고, 비워 두었다면 이미지에 남긴 계정으로 로그인합니다.
