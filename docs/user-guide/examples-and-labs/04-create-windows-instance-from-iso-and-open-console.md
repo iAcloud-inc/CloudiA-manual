@@ -171,7 +171,7 @@ Set-TimeZone -Id "Korea Standard Time"
 ## 6단계: IP 주소 직접 입력
 **수행 계정/화면:** `인스턴스 콘솔` / `Windows`
 
-VPC는 DHCP로 IP를 주지 않습니다. 4단계에서 드라이버를 설치해도 네트워크 어댑터에 IP를 직접 입력해야 통신할 수 있습니다. 먼저 인스턴스 상세 화면의 `네트워크 인터페이스` 탭에서 IP 주소, 서브넷 마스크, 기본 게이트웨이, DNS 서버를 확인해 둡니다. 아래 두 방법 중 하나를 사용합니다.
+VPC는 DHCP로 IP를 주지 않습니다. 4단계에서 드라이버를 설치해도 네트워크 어댑터에 IP를 직접 입력해야 통신할 수 있습니다. 먼저 인스턴스 상세 화면의 `네트워크 인터페이스` 탭에서 IP 주소, 서브넷 마스크, 기본 게이트웨이, DNS 서버를 확인해 둡니다. 아래 세 방법 중 하나를 사용합니다. 인터페이스가 여러 개이면 방법 3이 편합니다.
 
 ### 방법 1. 네트워크 연결 화면에서 입력
 1. `Win + R`을 눌러 `ncpa.cpl`을 실행합니다.
@@ -186,6 +186,49 @@ VPC는 DHCP로 IP를 주지 않습니다. 4단계에서 드라이버를 설치�
 New-NetIPAddress -InterfaceAlias Ethernet -IPAddress <배정 IP> -PrefixLength 24 -DefaultGateway <게이트웨이>
 Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses <DNS>
 ```
+
+<a id="step-6-ip-tool"></a>
+### 방법 3. 게스트 도구의 IP 설정 도구로 입력
+CloudiA는 인스턴스를 실행할 때 네트워크 인터페이스마다 IP 주소·접두 길이·게이트웨이·DNS 값을 게스트에 실어 둡니다. IP 설정 도구는 이 값을 읽어 `MAC 주소`가 같은 어댑터에 한 번에 입력합니다.
+
+도구는 두 곳에서 실행할 수 있습니다. 게스트 도구 CD(virtio-win 드라이버 포함)의 `setup.cmd`로 게스트 도구를 설치했다면 `C:\Program Files\CloudiA\GuestTools\`에 있습니다. 설치하지 않았어도 게스트 도구 CD에서 바로 실행할 수 있습니다.
+
+1. 콘솔에서 Windows에 로그인합니다. 원격 데스크톱으로 접속한 어댑터를 바꾸면 접속이 끊기므로 콘솔을 씁니다.
+2. 도구를 실행합니다. 게스트 도구를 설치한 경우 명령 프롬프트(cmd)에서 다음 명령을 실행합니다.
+
+   ```cmd
+   "C:\Program Files\CloudiA\GuestTools\Set-CloudiANetwork.cmd"
+   ```
+
+   PowerShell에서는 앞에 `&`를 붙입니다.
+
+   ```powershell
+   & "C:\Program Files\CloudiA\GuestTools\Set-CloudiANetwork.cmd"
+   ```
+
+   설치하지 않았다면 게스트 도구 CD의 `cloudia\runtime` 폴더에서 실행합니다. CD 드라이브 문자가 `D:`가 아니면 바꿔 씁니다.
+
+   ```cmd
+   D:\cloudia\runtime\Set-CloudiANetwork.cmd
+   ```
+
+   `파일 탐색기`에서 `Set-CloudiANetwork.cmd`를 두 번 눌러도 됩니다.
+3. 관리자 권한이 아니면 사용자 계정 컨트롤 창이 뜹니다. 승인하면 관리자 권한의 새 창에서 실행되고, 결과를 읽을 수 있게 창이 열려 있습니다.
+4. 창에 나온 결과를 확인합니다.
+
+| 결과 | 뜻 |
+|---|---|
+| `Set <어댑터 이름> (<MAC 주소>): <IP>/<접두 길이> ...` | 값을 입력했습니다. |
+| `Already set ...` | 이미 같은 값이라 그대로 두었습니다. |
+| `No adapter with MAC ... Skipped.` | 그 `MAC 주소`의 어댑터가 없어 건너뛰었습니다. |
+| `No CloudiA network values in this VM. Nothing changed.` | 게스트에 실린 값이 없습니다. 인스턴스를 `종료`했다가 다시 `실행`한 뒤 도구를 실행합니다. |
+| `Failed ...` | 입력에 실패했습니다. 메시지를 확인하고 방법 1이나 방법 2로 직접 입력합니다. |
+
+> 주의
+>
+> - 도구가 쓰는 값은 CloudiA에서 인스턴스를 마지막으로 `실행`할 때 실린 값입니다. 인스턴스가 실행 중일 때 네트워크 인터페이스나 IP를 바꿨다면 인스턴스를 `종료`했다가 다시 `실행`한 뒤 도구를 실행합니다. `재부팅`으로는 값이 바뀌지 않습니다.
+> - 기본 게이트웨이와 DNS 서버는 기본 인터페이스에만 입력합니다. 게이트웨이가 없는 어댑터에는 기본 경로를 만들지 않고, 있던 기본 경로는 지웁니다.
+> - 값에 없는 어댑터는 건드리지 않고, 건드리지 않았다고 알려 줍니다.
 
 ### 확인
 - `ipconfig`에서 입력한 IP가 표시됩니다.
