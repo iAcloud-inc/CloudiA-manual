@@ -42,6 +42,9 @@
   * [Windows 인스턴스의 Administrator 계정 이름 바꾸기](examples-and-labs/27-rename-windows-administrator-account.md)
   * [ISO 파일로 이미지 만들기](examples-and-labs/28-create-image-from-iso.md)
   * [qcow2 파일로 이미지와 시작 템플릿을 만들어 인스턴스 배포하기](examples-and-labs/29-deploy-instances-from-qcow2-image-and-launch-template.md)
+  * [Veeam 백업 서버로 인스턴스 백업하기](examples-and-labs/30-back-up-instance-with-veeam-backup-server.md)
+  * [Veeam 백업 디스크를 이미지로 반입해 서버를 인스턴스로 옮기기](examples-and-labs/31-import-veeam-backup-disk-as-image-and-move-server.md)
+  * [Veeam 복구 미디어로 서버를 인스턴스에 복원하기](examples-and-labs/32-restore-server-to-instance-with-veeam-recovery-media.md)
 
 <!--
 CLI 섹션 — cloudiactl 출시 전이라 비공개(2026-11-17). 출시 때 이 주석의 시작·끝 표시만 제거.
