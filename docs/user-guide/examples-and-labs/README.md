@@ -39,3 +39,4 @@
 - [qcow2 파일로 이미지와 시작 템플릿을 만들어 인스턴스 배포하기](./29-deploy-instances-from-qcow2-image-and-launch-template.md)
 - [Veeam 백업 서버로 인스턴스 백업하기](./30-back-up-instance-with-veeam-backup-server.md)
 - [Veeam 복구 미디어로 서버를 인스턴스에 복원하기](./32-restore-server-to-instance-with-veeam-recovery-media.md)
+- [Windows 인스턴스 안에서 설정 바꾸기](./33-change-windows-settings-in-guest.md)

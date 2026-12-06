@@ -4,6 +4,10 @@
 
 Cloud:iA는 Windows 이미지를 제공하지 않습니다. 자기 라이선스 매체로 설치한 Windows로 이미지를 만듭니다. 이 문서대로 만든 이미지로 인스턴스를 만들면, 처음 실행할 때 Cloud:iA가 컴퓨터 이름·IP·입력한 계정을 넣습니다.
 
+> 참고
+>
+> 이 절차는 Windows Server 2022·2025와 Windows 11에서 확인했습니다. Windows Server 2012·2012 R2는 Microsoft 지원이 끝나 확인 범위에 넣지 않았습니다.
+
 ## 사전 준비
 - Cloud:iA 웹콘솔 접근 가능
 - 프로젝트 계정(`project-owner`)으로 로그인 가능
@@ -182,6 +186,14 @@ powershell -c "Get-Content C:\Windows\System32\Sysprep\Panther\setuperr.log -Tai
 |---|---|---|
 | `SLReArmWindows` 와 `0xc004d307` | 재무장 횟수를 다 썼습니다. | 새로 설치한 Windows에서 다시 만들거나, `Sysprep` 전 스냅샷으로 `롤백`한 뒤 진행합니다. |
 | `BitLocker is on for the OS volume` 과 `0x80310039` | 시스템 드라이브가 BitLocker로 암호화돼 있습니다. | [2단계](#step-2)대로 복호화를 끝낸 뒤 다시 실행합니다. |
+| `Failed to remove apps for the current user` 와 `0x80073cf2` | 한 계정에만 설치되거나 업데이트된 Microsoft Store 앱이 있습니다. Windows 10·11이 인터넷에 연결돼 있으면 Store가 로그인한 계정의 앱을 자동으로 업데이트해 이런 앱이 생깁니다. | 아래 명령으로 그 앱을 지운 뒤 다시 실행합니다. |
+
+Store 앱 때문에 실패했으면 `setupact.log`에 `Package <패키지 이름> was installed for a user, but not provisioned for all users` 줄이 앱마다 남습니다. 관리자 권한 **PowerShell**에서 패키지 이름을 찾고, 찾은 이름마다 지웁니다. 이 실패는 일반화를 시작하기 전에 나므로 스냅샷으로 되돌리지 않고 다시 실행해도 됩니다.
+
+```powershell
+Select-String -Path C:\Windows\System32\Sysprep\Panther\setupact.log -Pattern 'not provisioned for all users'
+Remove-AppxPackage -Package <패키지 이름> -AllUsers
+```
 
 `Sysprep`이 15분 넘게 진행 없이 멈춰 창을 닫았다면, 다시 실행하기 전에 관리자 권한 명령 프롬프트(cmd)에서 아래 값을 되돌립니다. 되돌리지 않으면 `Sysprep`이 다시 돌지 않습니다. 대개 내려받기만 한 업데이트 때문이므로 2번부터 다시 진행합니다.
 

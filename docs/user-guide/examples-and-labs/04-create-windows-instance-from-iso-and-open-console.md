@@ -79,7 +79,7 @@
 > 💡 설치 위치 화면에 디스크가 보이지 않으면 인스턴스를 종료한 뒤 편집에서 `디스크 연결`을 `SATA`로 바꾸고 다시 설치합니다.
 
 ### Windows Server 설치 화면에서 고를 항목
-- 설치할 이미지는 `Windows Server 2022 Standard Evaluation (Desktop Experience)`처럼 Standard 판에서 이름 끝에 `(Desktop Experience)`가 붙은 항목을 고릅니다. 처음 선택되어 있는 항목은 바탕 화면이 없는 Server Core라서 이 문서의 화면 조작을 따라 할 수 없습니다. 화면 문구는 영어판 ISO 기준입니다.
+- 설치할 이미지는 `Windows Server 2022 Standard Evaluation (Desktop Experience)`처럼 Standard 판에서 이름 끝에 `(Desktop Experience)`가 붙은 항목을 고릅니다. 처음 선택되어 있는 항목은 바탕 화면이 없는 Server Core라서 이 문서의 화면 조작을 따라 할 수 없습니다. Server Core로 설치했다면 설정을 명령으로 합니다. 명령 창 여는 법과 주요 명령은 [Windows 인스턴스 안에서 설정 바꾸기](./33-change-windows-settings-in-guest.md)를 참고합니다. 화면 문구는 영어판 ISO 기준입니다.
 - 설치 유형은 Windows Server 2022에서 `Custom: Install Microsoft Server Operating System only (advanced)`를 고릅니다. Windows Server 2025에서는 `Install Windows Server`를 고르고 `I agree everything will be deleted including files, apps, and settings`에 체크해야 `Next`를 누를 수 있습니다.
 - 설치할 디스크는 `Drive 0 Unallocated Space`(2025는 `Disk 0 Unallocated Space`)를 고릅니다. 드라이버를 따로 넣지 않아도 디스크가 보입니다.
 - 설치가 끝나면 `Administrator` 비밀번호를 정합니다.
