@@ -8,6 +8,8 @@
 - 시작 템플릿 생성에 사용할 VPC/서브넷/보안그룹/이미지가 사전에 준비되어 있어야 함
   - [가상 네트워크 생성과 Linux 인스턴스 생성하기](../quickstarts/03-create-network-and-linux-instance.md)의 1·2단계로 만든 `example-vpc`, `example-subnet`과 기본 보안그룹 `example-vpc-default-sg`를 씁니다. 이미지는 같은 문서의 사전 준비를 따릅니다.
 
+> 💡 **참고:** 직접 준비한 OS로 같은 구성의 인스턴스를 여러 대 만들려면 시작 템플릿에 일반화한 이미지를 고릅니다. ISO로 설치한 인스턴스는 [ISO 파일로 이미지 만들기](./28-create-image-from-iso.md), 다른 가상화 환경에서 쓰던 qcow2 파일은 [qcow2 파일로 이미지와 시작 템플릿을 만들어 인스턴스 배포하기](./29-deploy-instances-from-qcow2-image-and-launch-template.md)를 참고합니다. 인스턴스의 `시작 템플릿으로 변환`으로 만든 템플릿은 원본 디스크를 일반화하지 않고 그대로 쓰므로 여러 대 배포에는 맞지 않습니다. 자세한 내용은 [시작 템플릿으로 변환](../../project/vm/instance/instance.md#시작-템플릿으로-변환)을 확인합니다.
+
 ## 개요
 1. [시작 템플릿 생성](#step-1)
 2. [템플릿으로 인스턴스 생성](#step-2)
