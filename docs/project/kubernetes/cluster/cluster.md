@@ -435,6 +435,8 @@ openssl req -x509 -new -nodes -key ca.key -days 3650 -subj "/CN=kubernetes-ca" -
 ### 스토리지
 `공유 스토리지(virtiofs)` 카드, `스토리지 클래스` 카드, `PVC` 카드가 위에서부터 표시됩니다. 클러스터가 `생성 중`이거나 실시간 상태가 아니면 스토리지 클래스·PVC 카드는 목록 대신 안내 문구가 표시됩니다.
 
+블록 볼륨용 스토리지 클래스 `cloudia-block`은 Cloud:iA가 클러스터에 자동으로 설치합니다. 사용법은 [블록 PVC 사용](#블록-pvc-사용)을 참고하세요.
+
 #### 공유 스토리지(virtiofs) 카드
 워커 노드의 `/mnt/cks-shared`에 붙는 공유 파일 시스템의 상태입니다. 연결·해제 절차는 [공유 스토리지 연결·해제](#공유-스토리지-연결해제)를 참고하세요.
 
@@ -479,6 +481,10 @@ openssl req -x509 -new -nodes -key ca.key -days 3650 -subj "/CN=kubernetes-ca" -
 
 > ⚠️ **주의:** 스토리지 클래스를 삭제하면 대기 중인 PVC는 더 이상 바인딩되지 않습니다. 그 파일 시스템을 쓰는 곳이 더 없으면 클러스터와의 연결도 해제됩니다. 기본 스토리지 클래스를 삭제하면, 스토리지 클래스를 지정하지 않고 새로 만드는 PVC 가 볼륨을 받지 못하고 대기 상태로 남습니다.
 
+- `cloudia-block`은 NFS를 쓰지 않으므로 `파일 시스템`·`경로`가 `-`이고, `볼륨 확장 허용`은 `불가능`입니다.
+
+> ⚠️ **주의:** `cloudia-block`은 삭제하지 마세요. 삭제하면 Cloud:iA가 다시 만들어 주지 않아 새 블록 PVC를 만들 수 없습니다.
+
 #### PVC 카드
 - 상단 버튼: `생성`([PVC 생성](#pvc-생성)). PVC 삭제 버튼은 없습니다.
 - 네임스페이스 필터와 `이름` 검색을 쓸 수 있습니다(클러스터 agent 가 지원할 때).
@@ -487,7 +493,7 @@ openssl req -x509 -new -nodes -key ca.key -days 3650 -subj "/CN=kubernetes-ca" -
 |------|------|
 | **이름** | PVC 이름입니다. |
 | **네임스페이스** | PVC 네임스페이스입니다. |
-| **상태** | `Bound`(초록), `Pending`(노랑), `Lost`(빨강) 등 쿠버네티스 값 그대로입니다. |
+| **상태** | `Bound`(초록), `Pending`(노랑), `Lost`(빨강) 등 쿠버네티스 값 그대로입니다. `Pending`인 PVC에 경고 이벤트가 있으면 상태 옆에 ⓘ가 붙고, 마우스를 올리면 가장 최근 경고의 사유와 메시지(`사유: 메시지`)가 보입니다. |
 | **스토리지 클래스** | 사용하는 스토리지 클래스입니다. |
 | **설정 용량** | 요청한 용량입니다. |
 | **접근 모드** | 접근 모드입니다. |
@@ -1118,6 +1124,8 @@ GPU·NPU를 쓰는 워커 노드를 만들려면 이 섹션에서 장치를 지�
 
 > ⚠️ **주의:** PVC 용량은 실제 스토리지 여유와 대조하지 않아, 데이터를 쓸 때 용량이 부족할 수 있습니다. 파일 시스템의 가용 용량을 먼저 확인하세요.
 
+> 💡 **참고:** 이 화면의 접근 모드는 NFS용(`ReadOnlyMany`·`ReadWriteMany`)뿐입니다. `cloudia-block`은 `ReadWriteOnce`만 받으므로 블록 PVC는 kubectl로 만듭니다. [블록 PVC 사용](#블록-pvc-사용)을 참고하세요.
+
 ### 입력 필드 유효성
 | 필드 | 허용 값 | 검증 규칙 | 비고 |
 |------|------|------|------|
@@ -1191,6 +1199,108 @@ spec:
 - 스토리지 클래스 `cloudia-virtiofs`를 지운 뒤 워커 노드를 한 대씩 다시 시작해 뗍니다. 중간에 멈추면 `해제 미완료`가 되고, `해제 다시 시도`로 이어 갑니다.
 - 데이터는 파일 시스템에 남습니다. 다음에 연결할 때 같은 파일 시스템을 고르면 이어서 씁니다. 데이터가 필요 없으면 해제 뒤 스토리지 메뉴에서 파일 시스템을 지웁니다(연결되어 있는 동안에는 지울 수 없습니다).
 - 클러스터를 지우면 공유 스토리지 연결만 풀리고, 파일 시스템과 데이터는 남습니다. 필요 없으면 스토리지 메뉴에서 지웁니다.
+
+---
+
+## 블록 PVC 사용
+스토리지 클래스 `cloudia-block`으로 PVC를 만들면, Cloud:iA가 프로젝트에 블록을 하나 만들어 파드가 뜬 워커 노드에 붙입니다. 한 노드의 파드만 읽고 쓰는(`ReadWriteOnce`) 볼륨이 필요한 데이터베이스 같은 앱에 씁니다. 여러 워커가 함께 쓰는 볼륨은 [공유 스토리지](#공유-스토리지-연결해제)나 NFS 스토리지 클래스를 쓰세요.
+
+### 전제 조건
+- 클러스터가 공유 스토리지 도메인(NFS·CephFS·GFS2·Ceph)에 있어야 합니다. `LOCAL` 도메인 클러스터에도 `cloudia-block`은 보이지만, PVC를 만들면 볼륨이 만들어지지 않습니다.
+- 프로젝트에 그 스토리지 도메인의 쿼터가 남아 있어야 합니다. 블록 PVC의 용량은 프로젝트 블록 사용량에 더해집니다.
+- kubectl로 클러스터에 접속할 수 있어야 합니다. [kubeconfig 발급](#kubeconfig-발급)을 참고하세요.
+
+### 스토리지 클래스 설정
+| 항목 | 값 |
+|------|------|
+| **이름** | `cloudia-block`. 기본 스토리지 클래스가 아니므로 PVC에 꼭 적습니다. |
+| **프로비저너** | `block.csi.cloudia.io` |
+| **반환 정책** | `Delete`. PVC를 지우면 블록도 지워집니다. |
+| **볼륨 바인딩 모드** | `WaitForFirstConsumer`. PVC를 쓰는 파드가 노드에 배치될 때 블록을 만듭니다. |
+| **접근 모드** | `ReadWriteOnce`, `ReadWriteOncePod` |
+| **파일 시스템** | `ext4` |
+| **볼륨 확장** | 지원하지 않습니다. |
+
+### 만들기
+PVC와 그 PVC를 쓰는 파드를 함께 적용합니다. 바인딩 모드가 `WaitForFirstConsumer`라 PVC만 만들면 파드가 생길 때까지 `Pending`으로 남습니다.
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: cloudia-block
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+spec:
+  serviceName: db
+  replicas: 1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      containers:
+      - name: db
+        image: <이미지>
+        volumeMounts:
+        - {name: data, mountPath: /data}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: db-data}
+```
+
+```bash
+kubectl apply -f db.yaml
+kubectl get pvc db-data            # STATUS 가 Bound 가 될 때까지 기다립니다
+kubectl get pod -l app=db -o wide
+```
+
+- 용량은 GiB 단위로 올림합니다. 최소 1GiB입니다(예: `1500Mi` → 2GiB).
+- 블록은 워커 노드에만 붙습니다. 컨트롤 플레인 노드에 배치되는 파드는 블록 PVC를 쓸 수 없습니다.
+- 워커 노드 한 대에 블록 PVC를 최대 23개 붙일 수 있습니다. 더 붙여야 하는 파드는 자리가 남은 다른 워커에 배치되고, 남은 워커가 없으면 `Pending`으로 남습니다.
+
+### 대기 사유 확인
+PVC가 오래 `Pending`이면 [PVC 카드](#pvc-카드)의 상태 옆 ⓘ나 아래 명령으로 사유를 봅니다.
+
+```bash
+kubectl describe pvc db-data       # Events 절
+kubectl describe pod <파드 이름>      # FailedAttachVolume 이벤트
+```
+
+| 사유에 보이는 문구 | 원인과 조치 |
+|------|------|
+| `waiting for first consumer` | PVC를 쓰는 파드가 아직 없습니다. 파드를 만듭니다. 경고가 아니므로 ⓘ는 붙지 않습니다. |
+| `ResourceExhausted` | 프로젝트의 스토리지 도메인 쿼터가 모자랍니다. 쿼터를 늘리면 PVC를 다시 만들지 않아도 이어서 만들어집니다(최대 10분 간격으로 다시 시도). |
+| `Unavailable`, `retry in …s` | 블록 생성이 잠시 실패해 다시 시도하고 있습니다. 같은 메시지가 계속되면 관리자에게 문의합니다. |
+| `need a shared storage domain` | 클러스터가 `LOCAL` 도메인에 있어 블록 PVC를 쓸 수 없습니다. 다시 시도하지 않으므로 PVC를 지웁니다. |
+| `access mode … is not supported` | 접근 모드가 `ReadWriteOnce`·`ReadWriteOncePod`가 아닙니다. PVC를 지우고 접근 모드를 고쳐 다시 만듭니다. |
+| `waiting for detach` (파드 이벤트) | 이전 노드에서 블록을 떼는 중입니다. 떼어지면 붙습니다. |
+
+### 노드를 끄거나 노드가 멈췄을 때
+워커 노드 VM을 끄거나 VM이 멈추면, Cloud:iA가 VM이 실제로 멈췄는지 확인한 뒤 그 노드에서 블록을 떼어 냅니다. 그러면 파드가 다른 워커에서 같은 데이터로 다시 뜹니다.
+
+- 인스턴스 화면에서 `종료`로 끈 경우: 노드가 파드를 정리하고 꺼지므로 1분 안팎에 다른 워커에서 파드가 다시 뜹니다.
+- VM이 갑자기 멈춘 경우: 멈춘 지 5분이 지나야 확인을 시작하므로, 다른 워커에서 다시 뜨기까지 5~7분쯤 걸립니다.
+- 멈춘 노드에는 `node.kubernetes.io/out-of-service` taint가 붙습니다. VM을 다시 켜서 노드가 `Ready`가 되면 자동으로 빠집니다. 떼어 낸 블록은 다시 켠 노드로 돌아가지 않습니다.
+- VM이 놓인 호스트와 통신이 끊기는 등 VM이 멈췄는지 확인하지 못하면, 데이터를 보호하려고 블록을 떼지 않고 기다립니다. 이 동안 파드는 다른 워커에서 뜨지 못합니다.
+
+### 블록 화면에서 보이는 모습
+블록 PVC가 만든 블록은 `스토리지 > 블록`에 `csi-<클러스터 ID>-pvc-<PVC UID>` 이름으로 보이고, 클러스터에서만 바꿀 수 있습니다. 자세한 내용은 [블록 > 쿠버네티스 볼륨](../../storage/block/block.md#쿠버네티스-볼륨)을 참고하세요.
+
+### 삭제
+- PVC를 지우면 블록이 노드에서 떨어진 뒤, 블록과 그 블록의 스냅샷이 함께 지워집니다.
+- 클러스터를 지우면 남아 있던 블록 PVC의 블록도 회수됩니다.
+
 
 ## 접근 권한
 클러스터 상세 `접근 관리` 탭에서 kubeconfig 를 발급하고 멤버 권한을 관리합니다.
