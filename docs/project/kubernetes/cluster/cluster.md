@@ -481,7 +481,7 @@ openssl req -x509 -new -nodes -key ca.key -days 3650 -subj "/CN=kubernetes-ca" -
 
 > ⚠️ **주의:** 스토리지 클래스를 삭제하면 대기 중인 PVC는 더 이상 바인딩되지 않습니다. 그 파일 시스템을 쓰는 곳이 더 없으면 클러스터와의 연결도 해제됩니다. 기본 스토리지 클래스를 삭제하면, 스토리지 클래스를 지정하지 않고 새로 만드는 PVC 가 볼륨을 받지 못하고 대기 상태로 남습니다.
 
-- `cloudia-block`은 NFS를 쓰지 않으므로 `파일 시스템`·`경로`가 `-`이고, `볼륨 확장 허용`은 `불가능`입니다.
+- `cloudia-block`은 NFS를 쓰지 않으므로 `파일 시스템`·`경로`가 `-`이고, `볼륨 확장 허용`은 `가능`입니다. `불가능`으로 보이면 그 클러스터의 블록 볼륨 드라이버가 아직 확장을 지원하지 않는 판본입니다.
 
 > ⚠️ **주의:** `cloudia-block`은 삭제하지 마세요. 삭제하면 Cloud:iA가 다시 만들어 주지 않아 새 블록 PVC를 만들 수 없습니다.
 
@@ -1219,7 +1219,7 @@ spec:
 | **볼륨 바인딩 모드** | `WaitForFirstConsumer`. PVC를 쓰는 파드가 노드에 배치될 때 블록을 만듭니다. |
 | **접근 모드** | `ReadWriteOnce`, `ReadWriteOncePod` |
 | **파일 시스템** | `ext4` |
-| **볼륨 확장** | 지원하지 않습니다. |
+| **볼륨 확장** | 늘리기만 지원합니다. [용량 늘리기](#용량-늘리기)를 참고하세요. |
 
 ### 만들기
 PVC와 그 PVC를 쓰는 파드를 함께 적용합니다. 바인딩 모드가 `WaitForFirstConsumer`라 PVC만 만들면 파드가 생길 때까지 `Pending`으로 남습니다.
@@ -1285,6 +1285,25 @@ kubectl describe pod <파드 이름>      # FailedAttachVolume 이벤트
 | `need a shared storage domain` | 클러스터가 `LOCAL` 도메인에 있어 블록 PVC를 쓸 수 없습니다. 다시 시도하지 않으므로 PVC를 지웁니다. |
 | `access mode … is not supported` | 접근 모드가 `ReadWriteOnce`·`ReadWriteOncePod`가 아닙니다. PVC를 지우고 접근 모드를 고쳐 다시 만듭니다. |
 | `waiting for detach` (파드 이벤트) | 이전 노드에서 블록을 떼는 중입니다. 떼어지면 붙습니다. |
+
+### 용량 늘리기
+PVC의 `spec.resources.requests.storage`를 더 큰 값으로 바꾸면 블록과 파일 시스템이 함께 커집니다. 파드가 볼륨을 쓰는 중이어도 멈추지 않고 늘어납니다.
+
+```bash
+kubectl patch pvc db-data -p '{"spec":{"resources":{"requests":{"storage":"20Gi"}}}}'
+kubectl get pvc db-data            # CAPACITY 가 새 값이 될 때까지 기다립니다
+kubectl exec <파드 이름> -- df -h /data
+```
+
+- 줄일 수는 없습니다. 쿠버네티스가 더 작은 값을 거부합니다.
+- 용량은 만들 때와 같이 GiB 단위로 올림합니다. 늘어난 만큼 프로젝트 블록 사용량에 더해집니다.
+- 파드가 없어 블록이 노드에 붙어 있지 않으면 블록만 먼저 커지고, 파일 시스템은 파드가 다시 뜰 때 커집니다.
+- 진행 상황과 실패 사유는 `kubectl describe pvc db-data`의 Events 절에 보입니다.
+
+| 사유에 보이는 문구 | 원인과 조치 |
+|------|------|
+| `ResourceExhausted` | 늘린 만큼의 스토리지 도메인 쿼터가 모자랍니다. 쿼터를 늘리면 이어서 커집니다(최대 10분 간격으로 다시 시도). |
+| `Unavailable`, `retry in …s` | 노드 VM이 켜지거나 꺼지는 중이거나, 크기 변경이 잠시 실패해 다시 시도하고 있습니다. 같은 메시지가 계속되면 관리자에게 문의합니다. |
 
 ### 노드를 끄거나 노드가 멈췄을 때
 워커 노드 VM을 끄거나 VM이 멈추면, Cloud:iA가 VM이 실제로 멈췄는지 확인한 뒤 그 노드에서 블록을 떼어 냅니다. 그러면 파드가 다른 워커에서 같은 데이터로 다시 뜹니다.
