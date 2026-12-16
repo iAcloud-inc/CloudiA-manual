@@ -9,7 +9,7 @@ Cloud:iA 백엔드 로그와 전체 노드의 호스트 에이전트 로그가 �
 
 ## 로그 전송 목록
 
-등록된 모든 로그 수신 서버를 확인하고 관리할 수 있습니다. `수신 서버` 열 머리글의 ⓘ 툴팁에 보내는 로그와 경로가 적혀 있습니다: 모든 노드의 CloudiA 백엔드 로그(`/var/log/cloudia`)와 host-agent 로그(`/var/log/host-agent`)를 관리 노드가 모아(노드 간 내부 TCP 20514) 수신 서버로 보내며, 형식은 syslog, 태그는 `cloudia-backend`·`host-agent`입니다.
+등록된 모든 로그 수신 서버를 확인하고 관리할 수 있습니다. `수신 서버` 열 머리글의 ⓘ 툴팁에 보내는 로그와 경로가 적혀 있습니다: 모든 노드의 Cloud:iA 백엔드 로그(`/var/log/cloudia`)와 host-agent 로그(`/var/log/host-agent`)를 관리 노드가 모아(노드 간 내부 TCP 20514) 수신 서버로 보내며, 형식은 syslog, 태그는 `cloudia-backend`·`host-agent`입니다.
 
 ### 테이블 컬럼
 
