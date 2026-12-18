@@ -52,6 +52,7 @@ Cloud:iA는 조직이 자체 데이터센터 내에 프라이빗 클라우드 �
   - [공용 이미지](docs/administrator/storage/public-image/public-image.md)
   - [공용 ISO](docs/administrator/storage/iso/iso.md)
   - [백업 서버](docs/administrator/storage/backup-server/backup-server.md)
+  - [LUN](docs/administrator/storage/lun/lun.md)
 - **저장소**
   - [쿠버네티스 레지스트리](docs/administrator/repository/registry/registry.md)
   - [패키지 저장소](docs/administrator/repository/package/package.md)

@@ -27,6 +27,7 @@
   * [공용 이미지](storage/public-image/public-image.md)
   * [공용 ISO](storage/iso/iso.md)
   * [백업 서버](storage/backup-server/backup-server.md)
+  * [LUN](storage/lun/lun.md)
   * [게스트 부팅 디스크 복구](storage/guest-boot-disk-recovery/guest-boot-disk-recovery.md)
 
 * [저장소](repository/README.md)
