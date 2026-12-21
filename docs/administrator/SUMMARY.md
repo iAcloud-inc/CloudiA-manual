@@ -21,6 +21,7 @@
   * [외부 IP 풀](network/external-ip-pool/external-ip-pool.md)
   * [방화벽](network/firewall/firewall.md)
   * [보안그룹 템플릿](network/security-group-template/security-group-template.md)
+  * [웹 콘솔 앞단 프록시](network/web-console-proxy/web-console-proxy.md)
 
 * [스토리지](storage/README.md)
   * [스토리지 도메인](storage/storage-domain/storage-domain.md)
