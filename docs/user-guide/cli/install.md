@@ -30,6 +30,9 @@
 - Linux·macOS 명령은 `curl` 과 `openssl` 이 필요합니다. 셸 종류(bash·zsh·fish 등)와 상관없이 붙여 넣으면 됩니다.
 - Windows 명령은 Windows 11·Windows Server 2022 이상의 Windows PowerShell 에서 씁니다. 따로 설치할 도구는 없습니다. Windows 업데이트 상태나 기본 `curl.exe` 버전과 상관없이 동작합니다.
 - Windows 10·Windows Server 2019 이하는 웹 콘솔이 쓰는 TLS 1.3 을 지원하지 않아 이 명령이 연결되지 않습니다. 오류 끝에 브라우저로 받으라는 안내가 붙습니다. 아래 "파일로 받기"로 브라우저에서 받아 설치합니다.
+  - Edge·Chrome 처럼 TLS 1.3 을 지원하는 브라우저가 있으면 그 브라우저로 받습니다. 대부분의 Windows 10 에는 Edge 가 기본으로 들어 있습니다.
+  - Internet Explorer 11 은 TLS 1.3 을 지원하지 않아 웹 콘솔을 열지 못합니다. Windows Server 2016·2019 와 Edge 가 없는 Windows 10(LTSC 2019 등)처럼 IE11 만 있으면, Edge·Chrome 이 있는 다른 PC 에서 파일을 받아 옮긴 뒤 설치합니다.
+  - 설치한 뒤에는 `cloudiactl` 이 TLS 1.3 으로 통신하므로 이 Windows 에서도 `cloudiactl login`·`cloudiactl update` 를 쓸 수 있습니다. 단 IE11 만 있으면 `cloudiactl login --no-browser` 로 실행하고, 터미널에 나온 승인 주소를 Edge·Chrome 이 있는 다른 PC 에서 열어 승인합니다([로그인](./login.md)).
 
 ## 파일로 받기
 
