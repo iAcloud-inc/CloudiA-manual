@@ -7,7 +7,6 @@
 - 프로젝트 계정(`project-owner`)으로 로그인 가능
 - Rocky Linux **DVD ISO**로 설치한 인스턴스가 준비되어 있어야 함
   - DVD ISO로 기본 설치(`Server with GUI`)하면 `qemu-guest-agent`는 설치되지만 `cloud-init`은 설치되지 않습니다. `cloud-init`, `cloud-utils-growpart`, `nfs-utils` 가운데 빠진 패키지는 설치 DVD의 저장소로 2단계에서 설치합니다. `minimal ISO`에는 이 패키지들이 없습니다.
-  - 계정·IP 자동 설정이나 시작 템플릿 변환만 필요하면 [ISO 설치 인스턴스 운영](../../project/vm/instance/instance.md#iso-install-cloud-init)의 cloud-init 설치 절차를 따릅니다.
   - 설치할 때 root 비밀번호를 설정해 두어야 합니다. 4단계에서 root로 로그인해 설치 계정을 지웁니다. 설정 방법은 [Rocky Linux ISO 업로드 후 VM 설치 — 3단계](./20-install-rocky-instance-from-iso.md#step-3)를 참고합니다.
   - 설치 방법은 [Rocky Linux ISO 업로드 후 VM 설치](./20-install-rocky-instance-from-iso.md)을 참고합니다. 설치할 때 IPv4를 수동(`Manual`)으로 설정해야 접속할 수 있습니다.
   - 설치 CD(CD-ROM)는 설치 뒤에도 인스턴스에 붙어 있습니다. 2단계에서 이 DVD로 패키지를 설치합니다.
@@ -23,7 +22,7 @@
 6. [스냅샷과 이미지 생성](#step-6)
 7. [이미지로 만든 인스턴스 확인](#step-7)
 
-> ⚠️ **주의:** 이 문서의 준비(패키지 설치와 일반화) 없이 만든 이미지로 인스턴스를 만들면 입력한 계정이 만들어지지 않아 로그인할 수 없습니다. 설치 때 만든 계정이 그대로 남고, 새로 배정한 IP가 적용되지 않아 **원본 인스턴스의 IP, 호스트 이름, machine-id**로 뜹니다. 원본이 켜져 있으면 IP가 충돌합니다.
+> ⚠️ **주의:** 이 문서의 준비(패키지 설치와 일반화) 없이 만든 이미지로 인스턴스를 만들면 `사용자 계정` 칸이 막혀 계정을 넣을 수 없습니다. 설치 때 만든 계정이 그대로 남고, 새로 배정한 IP가 적용되지 않아 **원본 인스턴스의 IP, 호스트 이름, machine-id**로 뜹니다. 원본이 켜져 있으면 IP가 충돌합니다.
 
 <a id="step-1"></a>
 ## 1단계: 설치 상태 확인

@@ -62,6 +62,7 @@ cloudiactl instance stop web-1 --confirm-target <ID>=web-1 --wait --timeout 10m
 - 크기는 단위를 붙여 정수로 씁니다: `--size 100Gi`. `100`, `100G`, `1.5Gi` 는 받지 않습니다.
 - 시간도 단위를 붙입니다: `--timeout 10m`.
 - 다른 곳에서 시작한 작업은 `cloudiactl request wait <요청 ID>` 나 `cloudiactl instance wait <대상> --for status=UP` 으로 기다립니다.
+- Linux 이미지에 cloud-init 이 확인되지 않았으면(`image list` 의 `traits` 에 `init.cloud_init` 이 `READY` 가 아니면) 서버가 계정과 사용자 스크립트를 받지 않습니다. 이때는 `--login-user`, `--ssh-key`, `--password-stdin`, `--user-script` 를 빼고 만든 뒤 이미지에 있는 계정으로 접속합니다. 방금 올린 이미지는 확인이 끝날 때까지 잠시 기다립니다.
 - `instance create --file-system <이름>=<마운트 경로>` 로 만들면서 파일 시스템을 붙일 수 있습니다(Linux). Windows 이미지는 VirtioFS 파일 시스템만 받고 마운트 경로 없이 `--file-system <이름>` 으로 씁니다.
 
 ### 응답을 잃었을 때 다시 보내기 (`--client-token`)
