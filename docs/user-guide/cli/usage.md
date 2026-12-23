@@ -197,7 +197,7 @@ cloudiactl l4-target-group remove-member web-tg --instance web-1 --confirm-targe
 - `dns-zone create` 의 `--domain-name` 은 소문자·숫자·하이픈·점으로 쓰고 80자를 넘지 않습니다. 끝에 점을 붙이지 않습니다. `cloudia.internal`, `localhost`, `local`, `*.arpa` 는 예약돼 쓸 수 없습니다. `--type` 은 `private`(기본, VPC 안에서만 질의)과 `public`(VPC 마스커레이딩 IP 로 VPC 밖에서도 질의)입니다. `dns-zone update` 는 준 옵션(`--description`, `--type`)만 바꿉니다.
 - `dns-zone delete` 는 SOA·NS 말고 레코드가 남아 있으면 거절됩니다. `remove-record` 로 먼저 비웁니다. 관리형 VPC 의 시스템 존(`cloudia.internal`)은 지울 수 없습니다.
 - 레코드 종류는 `A`, `CNAME`, `TXT`, `SRV` 이고, 값이 여럿이면 `--value` 를 반복합니다. `--ttl` 은 60~172800 초(기본 300)입니다.
-- `dns-zone recover` 는 존의 DNS 서버를 다시 만들고 점검합니다. 그동안 VPC 안의 이름 풀이가 멈추므로 대상 확인을 받습니다. `dns-zone get` 의 `dnsServerState` 가 `ACTIVE` 가 아닐 때 씁니다.
+- `dns-zone recover` 는 존의 DNS 서버를 다시 만들고 점검합니다. 그동안 VPC 안의 이름 풀이가 멈추므로 대상 확인을 받습니다. `dns-zone get` 의 `dnsServerState` 가 `ACTIVE` 가 아닐 때 씁니다. DNS 서버가 이미 정상이면 다시 만들지 않고 성공으로 끝납니다.
 - 포트 포워딩 규칙의 `--protocol` 은 `TCP`, `UDP`, `ALL` 이고 포트는 하나 또는 범위로 씁니다. 대상은 `--instance` 나 VPC 안의 `--ip` 로 줍니다. `--internal-port` 를 비우면 외부 포트와 같습니다.
 - `port-forwarding create --external-ip` 에 프로젝트에 아직 없는 주소를 주면 그 주소를 프로젝트에 할당합니다.
 - 레코드·규칙·멤버를 더하고 빼는 명령은 목록을 통째로 바꿉니다(위 "목록을 통째로 바꾸는 동작"). 빼는 명령의 대상 확인은 존·포트 포워딩·대상 그룹의 ID 와 이름입니다.
