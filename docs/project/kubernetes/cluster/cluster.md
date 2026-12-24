@@ -1216,6 +1216,8 @@ spec:
 | **접근 모드** | `ReadWriteOnce`, `ReadWriteOncePod` |
 | **파일 시스템** | `ext4` |
 | **볼륨 확장** | 늘리기만 지원합니다. [용량 늘리기](#용량-늘리기)를 참고하세요. |
+| **볼륨 모드** | `Filesystem`만 지원합니다. `volumeMode: Block`(raw block)은 쓸 수 없습니다. |
+| **스냅샷** | 지원하지 않습니다. `VolumeSnapshot`으로 블록 PVC를 백업하거나 복제할 수 없습니다. |
 
 ### 만들기
 PVC와 그 PVC를 쓰는 파드를 함께 적용합니다. 바인딩 모드가 `WaitForFirstConsumer`라 PVC만 만들면 파드가 생길 때까지 `Pending`으로 남습니다.
@@ -1279,7 +1281,8 @@ kubectl describe pod <파드 이름>      # FailedAttachVolume 이벤트
 | `ResourceExhausted` | 프로젝트의 스토리지 도메인 쿼터가 모자랍니다. 쿼터를 늘리면 PVC를 다시 만들지 않아도 이어서 만들어집니다(최대 10분 간격으로 다시 시도). |
 | `Unavailable`, `retry in …s` | 블록 생성이 잠시 실패해 다시 시도하고 있습니다. 같은 메시지가 계속되면 관리자에게 문의합니다. |
 | `need a shared storage domain` | 클러스터가 `LOCAL` 도메인에 있어 블록 PVC를 쓸 수 없습니다. 다시 시도하지 않으므로 PVC를 지웁니다. |
-| `access mode … is not supported` | 접근 모드가 `ReadWriteOnce`·`ReadWriteOncePod`가 아닙니다. PVC를 지우고 접근 모드를 고쳐 다시 만듭니다. |
+| `unsupported volume capability: access mode … is not supported` | 접근 모드가 `ReadWriteOnce`·`ReadWriteOncePod`가 아닙니다. PVC를 지우고 접근 모드를 고쳐 다시 만듭니다. |
+| `unsupported volume capability: mount access type is required` | PVC의 `volumeMode`가 `Block`입니다. PVC를 지우고 `volumeMode`를 빼거나 `Filesystem`으로 고쳐 다시 만듭니다. |
 | `waiting for detach` (파드 이벤트) | 이전 노드에서 블록을 떼는 중입니다. 떼어지면 붙습니다. |
 
 ### 용량 늘리기
