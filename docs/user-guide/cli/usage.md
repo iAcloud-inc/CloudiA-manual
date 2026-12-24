@@ -89,7 +89,7 @@ cloudiactl instance delete web-1 --confirm-target 1234=web-1
 | 확인 | 동작 |
 |---|---|
 | 항상 확인 | `delete`, `detach-file-system`, `discard-saved-state`, `restore`, `upgrade`, `remove-listener`, `remove-member`, `remove-record`, `remove-rule`, `change-type`, `live-migrate`, `migrate`, `reapply`, `recover`, `redeploy`, `renew-credential`, `replace`, `replace-listeners`, `resize`, `uninstall-gpu-operator` |
-| 기본으로 확인 | `stop`, `reboot`, `detach`, `disassociate`, `reconfigure`, `scale`, `set-gpu-time-slicing`, `set-gpu-mig`, `enable`, `suspend`, `resume`, `enable-backup`, `disable-backup` |
+| 기본으로 확인 | `stop`, `reboot`, `detach`, `disassociate`, `reconfigure`, `scale`, `set-gpu-time-slicing`, `set-gpu-mig`, `enable`, `suspend`, `resume`, `enable-backup`, `disable-backup`, `recover-dhcp` |
 | 확인 없음 | `create`, `update`, `start`, `attach`, `attach-file-system`, `associate`, `add-listener`, `add-member`, `add-record`, `add-rule`, `kubeconfig`, `install-gpu-operator`, `set-user-account`, `clone`, `copy`, `create-image`, `create-instance`, `disable`, `cancel-suspend` |
 
 - `vpc update` 는 `--cidr` 를 줄 때만 기본으로 확인합니다. 대역을 바꾸면 NACL 규칙을 다시 쓰고 VPC DNS 서버 주소가 바뀔 수 있습니다.
@@ -184,6 +184,7 @@ cloudiactl dns-zone records app.internal
 cloudiactl dns-zone add-record app.internal --name www --type A --value 10.0.1.11
 cloudiactl dns-zone remove-record app.internal --name www --type A --confirm-target 61=app.internal
 cloudiactl dns-zone recover app.internal --confirm-target 61=app.internal   # DNS 서버 다시 만들기
+cloudiactl vpc recover-dhcp app-vpc --confirm-target 3=app-vpc             # VPC DHCP 서버 복구
 
 cloudiactl port-forwarding create --vpc app-vpc --name web-pf          # 외부 IP 를 주지 않으면 서버가 고른다
 cloudiactl port-forwarding add-rule web-pf --protocol tcp --external-port 2222 --instance web-1 --internal-port 22
@@ -199,6 +200,7 @@ cloudiactl l4-target-group remove-member web-tg --instance web-1 --confirm-targe
 - `dns-zone delete` 는 SOA·NS 말고 레코드가 남아 있으면 거절됩니다. `remove-record` 로 먼저 비웁니다. 관리형 VPC 의 시스템 존(`cloudia.internal`)은 지울 수 없습니다.
 - 레코드 종류는 `A`, `CNAME`, `TXT`, `SRV` 이고, 값이 여럿이면 `--value` 를 반복합니다. `--ttl` 은 60~172800 초(기본 300)입니다.
 - `dns-zone recover` 는 존의 DNS 서버를 다시 만들고 점검합니다. 그동안 VPC 안의 이름 풀이가 멈추므로 대상 확인을 받습니다. `dns-zone get` 의 `dnsServerState` 가 `ACTIVE` 가 아닐 때 씁니다. DNS 서버가 이미 정상이면 다시 만들지 않고 성공으로 끝납니다.
+- `vpc recover-dhcp`는 VPC의 DHCP 서버를 지금 서브넷과 인스턴스 주소에 맞춥니다. 보통은 주소 대여 표만 다시 맞추고, 서버가 멈췄거나 표를 읽지 못하거나 이미지·실행 설정·서브넷 대역이 바뀌었으면 컨테이너를 다시 띄웁니다. 다시 띄우는 몇 초 동안은 새 주소 요청에 답하지 못하므로 대상 확인을 받습니다. 성공은 네트워크 노드에 반영됐다는 뜻입니다.
 - 포트 포워딩 규칙의 `--protocol` 은 `TCP`, `UDP`, `ALL` 이고 포트는 하나 또는 범위로 씁니다. 대상은 `--instance` 나 VPC 안의 `--ip` 로 줍니다. `--internal-port` 를 비우면 외부 포트와 같습니다.
 - `port-forwarding create --external-ip` 에 프로젝트에 아직 없는 주소를 주면 그 주소를 프로젝트에 할당합니다.
 - 레코드·규칙·멤버를 더하고 빼는 명령은 목록을 통째로 바꿉니다(위 "목록을 통째로 바꾸는 동작"). 빼는 명령의 대상 확인은 존·포트 포워딩·대상 그룹의 ID 와 이름입니다.
