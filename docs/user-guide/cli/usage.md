@@ -92,7 +92,7 @@ cloudiactl instance delete web-1 --confirm-target 1234=web-1
 | 기본으로 확인 | `stop`, `reboot`, `detach`, `disassociate`, `reconfigure`, `scale`, `set-gpu-time-slicing`, `set-gpu-mig`, `enable`, `suspend`, `resume`, `enable-backup`, `disable-backup`, `recover-dhcp` |
 | 확인 없음 | `create`, `update`, `start`, `attach`, `attach-file-system`, `associate`, `add-listener`, `add-member`, `add-record`, `add-rule`, `kubeconfig`, `install-gpu-operator`, `set-user-account`, `clone`, `copy`, `create-image`, `create-instance`, `disable`, `cancel-suspend` |
 
-- `vpc update` 는 `--cidr` 를 줄 때만 기본으로 확인합니다. 대역을 바꾸면 NACL 규칙을 다시 쓰고 VPC DNS 서버 주소가 바뀔 수 있습니다.
+- `vpc update` 는 `--cidr` 를 줄 때만 기본으로 확인합니다. 대역을 바꾸면 NACL 규칙을 다시 쓰고, 서브넷이 없는 VPC는 DNS 서버 주소도 새 대역에 맞게 바뀝니다.
 
 - 서버 기능에 따라 생기는 그 밖의 변경 동작(예: 되돌리기)도 항상 확인합니다.
 - 대상이 여럿이면 `--confirm-target` 을 대상마다 반복합니다.
