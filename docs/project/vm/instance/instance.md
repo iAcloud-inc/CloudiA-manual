@@ -1188,7 +1188,11 @@ CloudiA는 게스트가 처리 결과를 알릴 때까지 시작할 때마다 �
 
 > 주의
 >
-> 실행 중에 NIC나 블록 디스크를 추가해도 게스트 OS 내부 설정이 자동으로 끝나지 않을 수 있습니다. 인터페이스, IP, 라우팅, DNS, 디스크 인식 상태는 게스트 OS에서 직접 확인합니다. 자세한 점검 예시는 [부록 B. 다중 NIC 운영 참고](#appendix-b-multi-nic-ops)와 [부록 D. 추가 블록 디스크와 파일 시스템 확인 명령](#appendix-d-block-disk-and-filesystem-checks)을 확인합니다.
+> 실행 중에 NIC를 추가하면 `Rocky Linux 9·10`, `Ubuntu 22.04·24.04`, `Windows Server` 이미지로 만든 인스턴스는 VPC 서브넷에 연결한 새 NIC의 IP를 자동으로 받습니다. 기본 경로와 DNS는 기본 NIC의 설정을 그대로 씁니다. 그 밖의 OS는 게스트 OS에서 IP를 직접 설정합니다.
+>
+> 제품을 업데이트하기 전에 만든 `Ubuntu` 인스턴스는 NIC를 추가한 뒤 인스턴스를 한 번 정지했다가 시작해야 IP를 받습니다. 그 뒤에 추가하는 NIC부터는 바로 받습니다.
+>
+> 실행 중에 추가한 블록 디스크는 게스트 OS에서 인식 상태를 확인합니다. 파일 시스템은 새로 만든 빈 디스크에만 만듭니다. 쓰던 디스크에 파일 시스템을 다시 만들면 저장된 데이터가 지워집니다. 자세한 점검 예시는 [부록 B. 다중 NIC 운영 참고](#appendix-b-multi-nic-ops)와 [부록 D. 추가 블록 디스크와 파일 시스템 확인 명령](#appendix-d-block-disk-and-filesystem-checks)을 확인합니다.
 
 ## 인스턴스 상세
 
@@ -2743,7 +2747,7 @@ sysctl net.ipv4.conf.<인터페이스명>.rp_filter
 
 #### 수동 IP 설정 예시(Linux)
 
-실행 중 편집으로 NIC를 추가한 뒤 게스트 OS에서 새 인터페이스를 직접 구성해야 할 수 있습니다.
+실행 중에 추가한 NIC의 IP를 자동으로 받지 않는 게스트 OS에서는 새 인터페이스를 직접 구성합니다. 다음은 NetworkManager를 쓰는 배포판의 예시입니다.
 
 ```bash
 IFACE=eth1
@@ -2755,6 +2759,22 @@ nmcli con add type ethernet ifname "$IFACE" con-name "$IFACE" ip4 "$IPADDR" gw4 
 nmcli con modify "$IFACE" ipv4.dns "$DNS1" ipv4.method manual
 nmcli con up "$IFACE"
 ```
+
+`Ubuntu 22.04·24.04`에서 추가한 NIC가 IP를 자동으로 받지 않게 하려면 그 NIC의 MAC 주소로 netplan 설정을 만들고 `sudo netplan apply`를 실행합니다.
+
+```yaml
+# /etc/netplan/90-no-dhcp.yaml
+network:
+  version: 2
+  ethernets:
+    custom-no-dhcp:
+      match:
+        macaddress: "<추가한 NIC의 MAC 주소>"
+      dhcp4: false
+      optional: true
+```
+
+설정 이름 `custom-no-dhcp`는 그대로 씁니다. 이름순으로 앞선 설정이 먼저 적용되므로, `nic`보다 뒤에 오는 이름으로 바꾸면 인스턴스를 정지했다가 시작한 뒤 그 NIC가 다시 IP를 받습니다. `optional: true`가 없으면 부팅할 때 이 NIC에 IP가 생기기를 최대 2분 기다립니다.
 
 > 참고
 >
