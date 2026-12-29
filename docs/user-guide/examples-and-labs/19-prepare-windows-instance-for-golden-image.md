@@ -232,7 +232,7 @@ Windows 인스턴스를 복제 가능한 상태로 준비했다면, 다음 문�
 
 | 할 일 | 방법 |
 |---|---|
-| 로그인 | 인스턴스를 만들 때 입력한 계정이나 이미지에 남긴 계정으로 로그인합니다. Windows Server에서 `Administrator`를 켠 채 만든 이미지는 로그인 화면에서 `Administrator`의 새 비밀번호를 정하라고 합니다. |
+| 로그인 | 인스턴스를 만들 때 입력한 계정이나 이미지에 남긴 계정으로 로그인합니다. 입력한 계정이 들어갔는지는 인스턴스 상세의 `사용자 계정 > 적용 상태`에서 볼 수 있습니다([적용 상태의 뜻](../../project/vm/instance/instance.md#windows-account-apply-status)). Windows Server에서 `Administrator`를 켠 채 만든 이미지는 로그인 화면에서 `Administrator`의 새 비밀번호를 정하라고 합니다. |
 | IP 확인 | `ipconfig`의 IP가 인스턴스 상세의 IP와 같은지 봅니다. 다르면 [IP 설정 도구](./04-create-windows-instance-from-iso-and-open-console.md#step-6-ip-tool)를 실행합니다. 이미지를 만든 인스턴스에서 입력한 고정 IP는 첫 실행이 지웁니다. |
 | `C:` 드라이브 확인 | 부팅 디스크를 이미지보다 크게 만들었으면 첫 실행에서 `C:`가 디스크 끝까지 늘어납니다. `-KeepRecoveryPartition`으로 만든 이미지처럼 `C:` 뒤에 복구 파티션이 남은 이미지는 늘지 않으므로 [인스턴스 부팅 디스크 증설하기 — 5단계](./23-grow-boot-disk.md#step-5)대로 직접 늘립니다. |
 | 시계 확인 | 시간대는 이미지에 남아 있어 따로 할 일이 없습니다. 작업 표시줄 시계가 한국 시각과 다르면 [시간대 바꾸기](./04-create-windows-instance-from-iso-and-open-console.md#step-5)와 인스턴스의 `하드웨어 시계` 설정([가상머신 시계](../../project/vm/instance/instance.md#가상머신-시계))을 확인합니다. |
