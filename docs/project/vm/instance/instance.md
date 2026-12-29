@@ -1188,9 +1188,9 @@ CloudiA는 게스트가 처리 결과를 알릴 때까지 시작할 때마다 �
 
 > 주의
 >
-> 실행 중에 NIC를 추가하면 `Rocky Linux 9·10`, `Ubuntu 22.04·24.04`, `Windows Server` 이미지로 만든 인스턴스는 VPC 서브넷에 연결한 새 NIC의 IP를 자동으로 받습니다. 기본 경로와 DNS는 기본 NIC의 설정을 그대로 씁니다. 그 밖의 OS나 ISO로 직접 설치한 인스턴스는 받지 못할 수 있습니다. 결과는 [네트워크 인터페이스 탭](#네트워크-인터페이스-탭)의 `주소 확인`에서 봅니다.
+> 실행 중에 NIC를 추가하면 `Rocky Linux 9·10`, `Ubuntu 20.04` 이상, `Windows Server` 이미지로 만든 인스턴스는 VPC 서브넷에 연결한 새 NIC의 IP를 자동으로 받습니다. 기본 경로와 DNS는 기본 NIC의 설정을 그대로 씁니다. 그 밖의 OS나 ISO로 직접 설치한 인스턴스는 받지 못할 수 있습니다. 결과는 [네트워크 인터페이스 탭](#네트워크-인터페이스-탭)의 `주소 확인`에서 봅니다.
 >
-> 제품을 업데이트하기 전에 만든 `Ubuntu` 인스턴스는 NIC를 추가한 뒤 인스턴스를 한 번 정지했다가 시작해야 IP를 받습니다. 그 뒤에 추가하는 NIC부터는 바로 받습니다.
+> 제품을 업데이트하기 전에 만든 `Ubuntu 22.04·24.04` 인스턴스는 NIC를 추가한 뒤 인스턴스를 한 번 정지했다가 시작해야 IP를 받습니다. 그 뒤에 추가하는 NIC부터는 바로 받습니다. 업데이트하기 전에 그 밖의 `Ubuntu` 버전으로 만든 인스턴스는 NIC를 추가할 때마다 정지했다가 시작합니다.
 >
 > 실행 중에 추가한 블록 디스크는 게스트 OS에서 인식 상태를 확인합니다. 파일 시스템은 새로 만든 빈 디스크에만 만듭니다. 쓰던 디스크에 파일 시스템을 다시 만들면 저장된 데이터가 지워집니다. 자세한 점검 예시는 [부록 B. 다중 NIC 운영 참고](#appendix-b-multi-nic-ops)와 [부록 D. 추가 블록 디스크와 파일 시스템 확인 명령](#appendix-d-block-disk-and-filesystem-checks)을 확인합니다.
 
@@ -2689,16 +2689,20 @@ Windows 는 하드웨어 시계를 자기 시간대의 현지 시각으로 읽�
 | `Red Hat Based 8` | 10 GB | 15 GB | 별도 권장값 없음 | `RHEL` 호환 배포판 기준을 적용합니다. |
 | `Red Hat Based 9` | 10 GB | 15 GB | 별도 권장값 없음 | `RHEL` 호환 배포판 기준을 적용합니다. |
 | `Red Hat Based 10` | 10 GB | 15 GB | 별도 권장값 없음 | `RHEL` 호환 배포판 기준을 적용합니다. |
+| `Red Hat Based 11 이상` | 10 GB | 15 GB | 별도 권장값 없음 | `RHEL` 호환 배포판 기준을 적용합니다. |
 | `Ubuntu 22.04` | 5 GB | 15 GB | 25 GB 이상 | Ubuntu Server 설치 최소 5 GB, 공급사 문서는 25 GB 이상을 권장합니다. |
 | `Ubuntu 24.04` | 5 GB | 15 GB | 25 GB 이상 | Ubuntu Server 설치 최소 5 GB, 공급사 문서는 25 GB 이상을 권장합니다. |
+| `Ubuntu (그 밖의 버전)` | 5 GB | 15 GB | 25 GB 이상 | `Ubuntu` 20.04 이상 중 위에 없는 버전에 적용합니다. |
 | `Debian 11` | 4 GB | 8 GB | 4 GB | Debian Installer 기준 최소 설치 환경(no desktop) 권장값을 반영합니다. |
 | `Debian 12` | 4 GB | 8 GB | 4 GB | 공식 문서의 normal installation 최소치는 더 낮지만, 실사용 기준으로 4 GB를 적용합니다. |
 | `Debian 13` | 4 GB | 8 GB | 4 GB | Debian Installer 기준 최소 설치 환경(no desktop) 권장값을 반영합니다. |
+| `Debian (그 밖의 버전)` | 4 GB | 8 GB | 4 GB | `Debian` 10 이상 중 위에 없는 버전에 적용합니다. |
 | `Windows 10` | 32 GB | 64 GB | 별도 권장값 없음 | 공급사 문서는 최소 저장소만 명시합니다. |
 | `Windows 11` | 64 GB | 80 GB | 별도 권장값 없음 | 공급사 문서는 최소 저장소만 명시합니다. |
 | `Windows Server 2019` | 32 GB | 64 GB | 별도 권장값 없음 | 공급사는 범용 권장 디스크 크기를 별도로 제공하지 않습니다. |
 | `Windows Server 2022` | 32 GB | 64 GB | 별도 권장값 없음 | 공급사는 범용 권장 디스크 크기를 별도로 제공하지 않습니다. |
 | `Windows Server 2025` | 32 GB | 64 GB | 별도 권장값 없음 | 공급사는 범용 권장 디스크 크기를 별도로 제공하지 않습니다. |
+| `Windows Server 2026 이상` | 32 GB | 64 GB | 별도 권장값 없음 | `Windows Server` 기준을 적용합니다. |
 
 > 참고
 >
@@ -2761,7 +2765,7 @@ nmcli con modify "$IFACE" ipv4.dns "$DNS1" ipv4.method manual
 nmcli con up "$IFACE"
 ```
 
-`Ubuntu 22.04·24.04`에서 추가한 NIC가 IP를 자동으로 받지 않게 하려면 그 NIC의 MAC 주소로 netplan 설정을 만들고 `sudo netplan apply`를 실행합니다.
+`Ubuntu 20.04` 이상에서 추가한 NIC가 IP를 자동으로 받지 않게 하려면 그 NIC의 MAC 주소로 netplan 설정을 만들고 `sudo netplan apply`를 실행합니다.
 
 ```yaml
 # /etc/netplan/90-no-dhcp.yaml
