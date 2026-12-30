@@ -47,6 +47,7 @@ Cloud:iA는 조직이 자체 데이터센터 내에 프라이빗 클라우드 �
   - [외부 IP 풀](docs/administrator/network/external-ip-pool/external-ip-pool.md)
   - [방화벽](docs/administrator/network/firewall/firewall.md)
   - [보안그룹 템플릿](docs/administrator/network/security-group-template/security-group-template.md)
+  - [호스트 망](docs/administrator/network/provider-network/provider-network.md)
 - **스토리지**
   - [스토리지 도메인](docs/administrator/storage/storage-domain/storage-domain.md)
   - [공용 이미지](docs/administrator/storage/public-image/public-image.md)
