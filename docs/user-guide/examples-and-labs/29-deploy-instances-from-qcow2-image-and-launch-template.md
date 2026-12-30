@@ -30,7 +30,7 @@ qcow2 파일로 만들 디스크를 쓰던 VM(이하 원본 VM)에서 Cloud:iA �
 
 ### 절차
 1. 원본 VM의 OS에 필요한 프로그램을 설치합니다.
-   - Linux: `cloud-init`, `cloud-utils-growpart`, `qemu-guest-agent`를 설치합니다. Ubuntu 같은 Debian 계열에서는 `cloud-utils-growpart` 대신 `cloud-guest-utils`를 설치합니다. `cloud-init`이 있어야 인스턴스를 생성할 때 입력한 사용자 계정과 할당된 IP 주소가 OS에 적용되고, `cloud-utils-growpart`가 있어야 부트 디스크를 이미지보다 크게 지정했을 때 루트 파일 시스템이 늘어납니다.
+   - Linux: `cloud-init`, `cloud-utils-growpart`, `qemu-guest-agent`를 설치합니다. Ubuntu 같은 Debian 계열에서는 `cloud-utils-growpart` 대신 `cloud-guest-utils`를 설치합니다. `cloud-init`이 있어야 인스턴스를 생성할 때 입력한 사용자 계정과 네트워크 설정이 OS에 적용되고, `cloud-utils-growpart`가 있어야 부트 디스크를 이미지보다 크게 지정했을 때 루트 파일 시스템이 늘어납니다.
    - Windows: `virtio-win-guest-tools`로 VirtIO 드라이버와 `QEMU Guest Agent`를 설치합니다. 원본 VM이 Cloud:iA 인스턴스이면 `게스트 도구 CD`의 `setup.cmd`로 설치합니다. Cloud:iA 인스턴스의 네트워크 어댑터는 VirtIO 장치이므로, 네트워크 드라이버가 있어야 네트워크를 사용할 수 있습니다.
 2. 원본 VM을 일반화합니다. 일반화는 원본 VM에만 있는 정보(cloud-init 실행 이력, SSH 호스트 키, machine-id, 고정 IP 설정)를 지워, 이 이미지로 생성하는 인스턴스에 복사되지 않게 하는 작업입니다.
    - Linux: [ISO로 설치한 Rocky 인스턴스를 이미지로 만들기 전 준비하기 — 4단계](./25-prepare-rocky-instance-for-golden-image.md#step-4)의 명령으로 일반화한 뒤 원본 VM을 종료합니다. 이 명령은 Rocky Linux 기준입니다. NetworkManager를 쓰지 않는 배포판(예: netplan을 쓰는 Ubuntu)은 `nmcli`로 고정 IP 설정이 지워지지 않으므로, 그 배포판의 네트워크 설정 파일에서 고정 IP를 지우고 DHCP로 바꿉니다. 고정 IP가 남으면 이 이미지로 만든 인스턴스가 모두 원본 IP로 뜹니다.
@@ -110,7 +110,7 @@ qcow2 파일로 만들 디스크를 쓰던 VM(이하 원본 VM)에서 Cloud:iA �
 - `부팅 펌웨어`가 업로드할 때 선택한 값으로 표시됩니다.
 - Linux 이미지는 `cloud-init`과 `qemu-guest-agent`가 `설치됨`으로 표시됩니다. Windows 이미지는 두 항목이 `미확인`으로 표시되며 정상입니다.
 
-> ⚠️ **주의:** Linux 이미지의 `cloud-init`이 `미설치`로 표시되면, 이 이미지로는 사용자 계정을 입력할 수 없고 할당된 IP 주소도 적용되지 않습니다. 원본 VM에 `cloud-init`을 설치하고 일반화한 뒤 qcow2 파일을 다시 업로드합니다.
+> ⚠️ **주의:** Linux 이미지의 `cloud-init`이 `미설치`로 표시되면, 이 이미지로는 사용자 계정을 입력할 수 없습니다. IP 주소는 이미지의 네트워크 설정이 자동(DHCP)이면 받고, 고정 IP가 남아 있으면 그 IP로 켜집니다. 원본 VM에 `cloud-init`을 설치하고 일반화한 뒤 qcow2 파일을 다시 업로드합니다.
 
 <a id="step-5"></a>
 ## 5단계: 시작 템플릿 생성
@@ -151,7 +151,7 @@ qcow2 파일로 만들 디스크를 쓰던 VM(이하 원본 VM)에서 Cloud:iA �
 
 > 💡 **참고:** `내부 IP 주소`를 `수동 할당`으로 지정한 템플릿은 그 IP 주소를 사용하는 인스턴스가 있는 동안 인스턴스를 더 생성할 수 없습니다. 여러 대를 생성할 템플릿은 `자동 할당`을 사용합니다.
 
-> 💡 **참고:** Windows 이미지를 선택하면 `사용자 계정`의 입력 칸이 비활성화됩니다. Windows 인스턴스의 관리자 계정과 IP 주소는 인스턴스를 처음 실행할 때 지정합니다.
+> 💡 **참고:** Windows 이미지를 선택하면 `사용자 계정`의 입력 칸이 비활성화됩니다. Windows 인스턴스의 관리자 계정은 인스턴스를 처음 실행할 때 지정합니다. VPC 인터페이스의 IP 주소는 DHCP로 받습니다.
 
 <a id="step-6"></a>
 ## 6단계: 시작 템플릿으로 인스턴스 생성

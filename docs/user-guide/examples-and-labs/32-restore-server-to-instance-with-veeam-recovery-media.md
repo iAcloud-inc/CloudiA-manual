@@ -110,7 +110,7 @@ https://repository.veeam.com/backup/linux/agent/veeam-recovery-media/x64/veeam-r
 ## 4단계: 복구 미디어 시작과 네트워크 설정
 **수행 계정/화면:** `프로젝트 계정` / `인스턴스 콘솔`
 
-복구 미디어는 인스턴스의 빈 디스크 대신 ISO로 시작합니다. VPC는 DHCP로 IP를 주지 않으므로, 복구 미디어 안에서 Cloud:iA가 배정한 IP를 직접 설정해야 VBR에 접속할 수 있습니다.
+복구 미디어는 인스턴스의 빈 디스크 대신 ISO로 시작합니다. 복구 미디어가 VBR에 접속하려면 Cloud:iA가 배정한 IP가 있어야 합니다. 복구 미디어의 네트워크가 자동(DHCP)이면 VPC의 DHCP 서버에서 이 IP를 받습니다. IP를 받지 못했거나 VBR에 접속되지 않으면 아래 5~9번으로 IP를 직접 설정합니다.
 
 ### 절차
 1. 인스턴스 상세 `네트워크 인터페이스` 탭에서 `IP 주소`, `기본 게이트웨이`, `DNS 서버`를 확인합니다. 서브넷 상세의 `IP / CIDR`에서 접두사 길이(예: `/24`)를 확인합니다.
@@ -246,11 +246,17 @@ sudo reboot
 nmcli device status
 ```
 
-3. 확인한 장치에 새 연결을 만들고 활성화합니다. 다음 예시의 장치 이름, IP 주소, 게이트웨이, DNS 서버는 복구 미디어에서 입력한 값과 같게 바꿉니다.
+3. 확인한 장치에 새 연결을 만들고 활성화합니다. 다음 예시의 장치 이름은 앞에서 확인한 값으로 바꿉니다. 자동(DHCP) 연결이라 Cloud:iA가 배정한 IP를 받습니다.
 
 ```bash
-sudo nmcli con add type ethernet ifname enp1s0 con-name cloudia \
-  ipv4.method manual ipv4.addresses 10.0.1.30/24 \
+sudo nmcli con add type ethernet ifname enp1s0 con-name cloudia ipv4.method auto
+sudo nmcli con up cloudia
+```
+
+연결이 활성화되지 않으면 IP를 직접 넣습니다. IP 주소와 접두사 길이, 게이트웨이, DNS 서버는 [4단계](#step-4)에서 확인한 값으로 바꿉니다.
+
+```bash
+sudo nmcli con mod cloudia ipv4.method manual ipv4.addresses 10.0.1.30/24 \
   ipv4.gateway 10.0.1.1 ipv4.dns 10.0.0.2
 sudo nmcli con up cloudia
 ```
