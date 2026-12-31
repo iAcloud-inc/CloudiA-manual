@@ -80,12 +80,24 @@ dnf install -y --disablerepo='*' --enablerepo=closed_network guestfs-tools
 ```bash
 rbd ls <풀 이름> | grep -E '_id_<ID>_.*_blk$'
 rbd status <풀 이름>/<부팅 디스크>          # Watchers: none 이어야 합니다
+rbd lock list <풀 이름>/<부팅 디스크>       # 아무것도 나오지 않아야 합니다
 ```
 
-`Watchers`가 남아 있으면 1)로 돌아가 실행 중인 곳을 정리합니다. 그 노드에 접속할 수 없어 정리할 수 없으면, `Watchers` 줄의 `watcher=` 뒤 주소(`<ip:0/nonce>`)로 그 클라이언트만 차단합니다. IP 전체를 차단하지 않습니다.
+둘 중 하나라도 주소가 나오면 1)로 돌아가 실행 중인 곳을 정리합니다. 그 노드에 접속할 수 없어 정리할 수 없으면, `Watchers` 줄의 `watcher=` 뒤 주소와 `rbd lock list`의 `Address` 칸에 나온 주소(`<ip:0/nonce>`)를 모두 차단합니다. IP 전체를 차단하지 않습니다. 차단한 뒤에는 그 주소가 `rbd lock list`에 남아 있어도 괜찮습니다.
 
 ```bash
-ceph osd blocklist add <ip:0/nonce>
+ceph osd blocklist add <ip:0/nonce> 2592000   # 30일 동안 차단합니다. 숫자를 빼면 1시간 뒤에 풀립니다
+ceph osd blocklist ls                         # 주소 옆에 나오는 만료 시각이 30일 뒤인지 확인합니다
+```
+
+이미 차단된 주소는 다시 차단해도 만료 시각이 바뀌지 않습니다. 만료 시각이 30일 뒤가 아니면 `ceph osd blocklist rm <ip:0/nonce>`로 풀고 다시 차단합니다.
+
+> ⚠️ 주의: `Watchers: none`만으로 디스크를 쓰는 곳이 없다고 판단하지 않습니다. 노드의 스토리지 네트워크가 끊기면 가상머신이 계속 실행 중이어도 30초쯤 뒤에 `Watchers`에서 사라지고, 네트워크가 돌아오면 다시 디스크에 씁니다. 접속할 수 없는 노드가 있으면 `rbd lock list`까지 확인합니다.
+
+실행 중인 가상머신의 주소를 잘못 차단했으면 차단을 풀고, 그 가상머신을 `종료`한 뒤 `실행`합니다. 게스트 OS 안에서 재부팅하는 것으로는 디스크가 돌아오지 않습니다.
+
+```bash
+ceph osd blocklist rm <ip:0/nonce>
 ```
 
 **파일 기반**
